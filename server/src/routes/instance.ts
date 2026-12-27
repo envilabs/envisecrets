@@ -20,8 +20,10 @@ function failure(c: Ctx, err: unknown) {
 export function about(c: Ctx) {
   const { config, users, paystack } = c.env.deps;
   // passwords: accounts sign in with a password and an emailed code (every instance without a users file).
+  // api_url: where the CLI reaches this server, when the instance says so.
   return c.json({ mode: config.mode, sign_in: users ? "password" : "email", passwords: !users, billing: paystack !== null, oauth: githubEnabled(c.env.deps) ? ["github"] : [],
     // auth: the address of Envi Auth, when it signs people in here.
+    ...(config.publicApiUrl ? { api_url: config.publicApiUrl } : {}),
     ...(enviAuthOn(c.env.deps) ? { auth: config.enviAuth.url } : {}) });
 }
 

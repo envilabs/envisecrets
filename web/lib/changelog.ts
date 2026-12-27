@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-28",
+    version: "1.20.1",
+    title: "Self-hosted Envi no longer asks for a card",
+    summary: "The first screen on your own server showed an offer for Envi Cloud’s paid plan. It’s gone: a self-hosted Envi is free.",
+    changes: [
+      "The welcome screen shows Team and billing only on Envi Cloud.",
+      "The commands on that screen now sign the CLI in to your own server instead of Envi Cloud.",
+      "Update your server to v1.20.1 to get this. Set ENVI_PUBLIC_API_URL if your install didn’t, so the command shows your address.",
+    ],
+  },
+  {
     date: "2026-12-27",
     title: "Always allow stays allowed, and agents can run without asking",
     summary: "Agents ask you less often, and you can turn the questions off for an agent you trust.",

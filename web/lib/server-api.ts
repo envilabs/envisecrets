@@ -22,7 +22,7 @@ export async function account() {
   return result === "unavailable" ? null : result;
 }
 
-export type Instance = { mode: string; sign_in: "email" | "password"; passwords?: boolean; billing: boolean; oauth?: string[]; auth?: string };
+export type Instance = { mode: string; sign_in: "email" | "password"; passwords?: boolean; billing: boolean; oauth?: string[]; auth?: string; api_url?: string };
 
 // auth is the address of Envi Auth, when it signs people in.
 // instance says how the API signs people in. A self-hosted instance signs in with a password and has no billing.

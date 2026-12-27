@@ -11,6 +11,7 @@ export type Config = {
   port: number;
   host: string;
   webUrl: string;
+  publicApiUrl?: string; // where the CLI reaches this API, on a self-hosted instance
   vaultUrl?: string;
   docsUrl: string;
   environment: string;
@@ -62,6 +63,7 @@ export function loadConfig(env: Env): Config {
     port: Number(setting(env, "ENVI_API_PORT") || 8080),
     host: setting(env, "ENVI_API_HOST") || "0.0.0.0",
     webUrl,
+    publicApiUrl: setting(env, "ENVI_PUBLIC_API_URL").replace(/\/+$/, "") || undefined,
     vaultUrl: setting(env, "ENVI_VAULT_URL") || undefined,
     docsUrl: setting(env, "ENVI_DOCS_URL") || defaultDocsUrl(webUrl),
     environment: setting(env, "ENVIRONMENT"),
