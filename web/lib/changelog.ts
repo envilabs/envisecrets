@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-27",
+    title: "Secret phrases are now called recovery phrases",
+    summary: "Envi Vault uses the same name as most crypto wallets. Everything you saved is still there.",
+    changes: [
+      "Add one in Vault by choosing Recovery phrase. It still needs your master password each time.",
+    ],
+  },
+  {
     date: "2026-12-25",
     version: "1.19.0",
     title: "Agents are told how their command went",

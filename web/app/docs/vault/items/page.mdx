@@ -7,7 +7,7 @@ Press **+** and choose what it is.
 | Password | Username, password, websites and notes. Vault can make a strong password |
 | Note | Any text |
 | Card | Number, name, expiry date and security code |
-| Secret phrase | The words that open a crypto wallet |
+| Recovery phrase | The words that open a crypto wallet, also called a seed phrase |
 | Contact | Name, phone numbers, email addresses and notes |
 
 ## Use it
@@ -20,9 +20,11 @@ Vault asks your browser to clear what you copied after 30 seconds. Browsers only
   Vault can't fill passwords into other websites yet. That needs a browser extension, which comes later. Check the address of a site before you paste a password.
 </Note>
 
-## Secret phrases
+## Recovery phrases
 
-The words of a secret phrase are locked a second time. You type your master password **each time** you see or change them. A passkey is never enough. The words hide again after a minute.
+A recovery phrase opens a crypto wallet. Vault’s own [recovery key](/vault/devices#recovery-key) is something else: it lets you back into Vault.
+
+The words of a recovery phrase are locked a second time. You type your master password **each time** you see or change them. A passkey is never enough. The words hide again after a minute.
 
 Vault checks the words of standard phrases, so it can tell you about a typing mistake.
 
@@ -32,7 +34,7 @@ Vault checks the words of standard phrases, so it can tell you about a typing mi
 
 ## Lock it
 
-Vault locks after 15 minutes without use, and whenever you open it again. Change the time in Settings. You can add a passkey to open it with your face, fingerprint or PIN. It opens everything except secret phrases.
+Vault locks after 15 minutes without use, and whenever you open it again. Change the time in Settings. You can add a passkey to open it with your face, fingerprint or PIN. It opens everything except recovery phrases.
 
 ## Find weak passwords
 

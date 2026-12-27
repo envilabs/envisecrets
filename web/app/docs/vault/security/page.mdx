@@ -17,7 +17,7 @@ Vault has one rule: everything is locked on your device, with keys that we never
 | Steals our database | They get locked boxes. There is nothing in it to guess your master password with |
 | Gets into your Envi account | Nothing opens. They can't change or replace anything either. Deleting takes three days, and you can stop it |
 | Runs our sync server and lies | Your devices notice changed, swapped or old items and refuse them. A server can only hold things back |
-| Picks up your open device | They can read items until it locks. Secret phrases, exports and new devices need your master password again |
+| Picks up your open device | They can read items until it locks. Recovery phrases, exports and new devices need your master password again |
 
 ## What we can't stop
 
@@ -48,7 +48,7 @@ These make an attack harder and easier to notice. They don't rule it out. The ho
     { from: "Master password", label: "opens", to: "Phrase key" },
     { from: "Passkey", label: "opens", to: "Vault key" },
     { from: "Vault key", label: "opens", to: "Every item" },
-    { from: "Phrase key", label: "opens", to: "Words of secret phrases" },
+    { from: "Phrase key", label: "opens", to: "Words of recovery phrases" },
   ]}
   caption="All of this happens on your device. The recovery key opens both keys too."
 />
