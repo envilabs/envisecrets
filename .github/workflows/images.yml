@@ -1,0 +1,70 @@
+name: Images
+
+# Publishes the self-hosted API and dashboard as ghcr.io/envilabs/envi-api and envi-web.
+# Run it by hand with an existing tag to publish images for an earlier release.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build, such as v1.20.0
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency: images-${{ inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Each architecture builds on its own runner: the API is compiled for the machine it is built on.
+  build:
+    strategy:
+      matrix:
+        app: [server, web]
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    env:
+      IMAGE: ghcr.io/envilabs/envi-${{ matrix.app == 'server' && 'api' || 'web' }}
+      ARCH: ${{ matrix.arch }}
+      APP: ${{ matrix.app }}
+    steps:
+      - name: Check the tag
+        run: echo "$TAG" | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Sign in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            -t "$IMAGE:$TAG-$ARCH" "$APP"
+          docker push "$IMAGE:$TAG-$ARCH"
+
+  # One tag for both architectures, only once both have built.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Sign in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish
+        run: |
+          for name in api web; do
+            image="ghcr.io/envilabs/envi-$name"
+            docker buildx imagetools create -t "$image:$TAG" "$image:$TAG-amd64" "$image:$TAG-arm64"
+            docker buildx imagetools inspect "$image:$TAG"
+          done
