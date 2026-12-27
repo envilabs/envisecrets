@@ -107,7 +107,7 @@ export default async function SecretsPage() {
           <article className="tour-step" id="access" tabIndex={-1}>
             <div data-reveal>
               <h3>Approve each task</h3>
-              <p>When an agent needs secrets, allow the task once, always allow it, or deny it. Envi asks again if the code changes. Production always asks.</p>
+              <p>When an agent needs secrets, allow the task once, always allow it, or deny it. Envi asks again if the code changes. Production asks every time. You can turn asking off for an agent you trust.</p>
             </div>
             <div className="tour-window" data-reveal aria-hidden="true">
               <div className="tour-bar"><Shield />Approval requests</div>

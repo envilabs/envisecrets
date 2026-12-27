@@ -9,6 +9,7 @@ import { aesCipher, type Cipher } from "../crypto";
 import type { Db, Queryable } from "../db";
 import type { Deps } from "../deps";
 import { concat, deriveKey, isPostQuantumBox, isPostQuantumKey, newKeyPair, open, publicKeyOf, randomBytes, seal, unwrap, wrap } from "../envelope";
+import { shareWithAgents } from "./agentKeys";
 import { Conflict, DekRequired, Forbidden, KeyMissing, NotFound } from "../errors";
 
 // The purposes keys are derived for. Changing one makes every key derived for it unreadable.
@@ -30,7 +31,6 @@ export type Phase = "master" | "escrow" | "keys";
 
 export const column = (scope: Scope) => (scope.kind === "environment" ? "environment_id" : "project_id");
 export const envelopeBound = (scope: Scope, version: number) => `envelope|${scope.kind}|${scope.id}|${version}`;
-// An agent's copy of an environment's data key, kept with its grant.
 // An authenticator app's secret, sealed to the person whose sign-in it guards.
 export const totpBound = (userId: string) => `totp|${userId}`;
 const userKeyBound = (userId: string, how: string) => `user-key|${userId}|${how}`;
@@ -501,6 +501,7 @@ export async function shareDataKey(db: Queryable, scope: Scope, version: number,
     `DELETE FROM key_envelopes WHERE ${column(scope)} = $1 AND user_id IS NOT NULL AND NOT (user_id = ANY($2::uuid[]))`,
     [scope.id, keep],
   );
+  if (scope.kind === "environment") await shareWithAgents(db, scope.id, version, dek);
   return sealed;
 }
 

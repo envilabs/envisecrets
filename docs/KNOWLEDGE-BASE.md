@@ -60,8 +60,10 @@ Self-hosted Envi is free and unlimited. Run it on your infrastructure; data stay
 
 - Values are encrypted in the database. The server opens one only while it answers a person, token or agent with access. To keep values off our servers, self-host.
 - An allowed command receives the real values and could copy them. Allow only code you trust.
-- Approval binds to a fingerprint of command plus working tree, not just a command name. Changing code voids "always allow" and asks again. After the agent restarts or a value changes, an always-allowed command asks to unlock its secrets.
-- Production is a separate grant and always asks.
+- Approval binds to a fingerprint of command plus working tree, not just a command name. Changing code voids "always allow" and asks again. An always-allowed command keeps running after the agent restarts or a value changes.
+- Production is a separate grant and asks every time.
+- **Ask before running commands** in an agent's settings turns all of these questions off, production included when its project access includes it.
+- For always-allowed commands and agents that don't ask, the agent has its own copy of the environment's data key, sealed to a key derived from its agent key. Envi opens it only while handling that agent's request, and deletes it when the permission is taken back.
 - Receipts and cards show names and scopes, never values.
 - Known limits: ignored files and out-of-tree files are outside the task fingerprint.
 

@@ -12,6 +12,17 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-27",
+    title: "Always allow stays allowed, and agents can run without asking",
+    summary: "Agents ask you less often, and you can turn the questions off for an agent you trust.",
+    changes: [
+      "A command you always allow keeps running after the agent restarts or a secret changes. It used to ask you to unlock its secrets again.",
+      "Agents can see which commands you always allow, so they don’t ask for them again.",
+      "To stop an agent asking at all, edit it on the Agents page and turn off Ask before running commands.",
+      "Restart your agent’s Envi connection so it gets the new instructions. You don’t need to update the CLI.",
+    ],
+  },
+  {
+    date: "2026-12-27",
     version: "1.20.0",
     title: "Agents ask, wait for you and carry on",
     summary: "Approve a request in Envi and your agent continues by itself. No need to go back and tell it.",

@@ -96,10 +96,11 @@ test("project setup leaves values missing until a human fills them and binds tas
       })
     ).status,
   ).toBe(204);
-  expect((await tool("runtime", input)).status).toBe(403);
+  // The command is always allowed, so a new value reaches it without asking again.
+  const renewed = await tool("runtime", input);
+  expect(new TextDecoder().decode(await open(pair.privateKey, Buffer.from(renewed.json.boxes[0].box, "base64"),
+    secretBound(environment, "MAIL_KEY")))).toBe("changed");
   const permissions = { agent, connection, production: false, create_env: false, runtime: false };
-  await approveTask(deps, owner.token, environment); // unlocks the new value
-  expect((await tool("runtime", input)).status).toBe(200);
   expect((await admin("edit_connection", permissions)).status).toBe(200);
   expect((await tool("connections")).json.projects[0]).toMatchObject({ id: connection, runtime: false, create_env: false });
   expect((await tool("runtime", input)).status).toBe(403);

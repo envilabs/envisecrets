@@ -1,8 +1,9 @@
 import { agentInstructions } from "./agent-instructions";
 import { connections, optionalField } from "./connections";
 import { hashToken, randomToken } from "../crypto";
-import { concat, deriveKey, publicKeyOf } from "../envelope";
-import { fail, throttled, param, type Ctx } from "../http";
+import { publicKeyOf } from "../envelope";
+import { fail, throttled, param, whoOf, type Ctx } from "../http";
+import { agentPrivateKey, dropUnused, shareEverything, upgradeAgentKey } from "../services/agentKeys";
 import { postQuantumOn } from "../services/keys";
 import type { Queryable } from "../db";
 import { validAccessMinutes } from "../services/access";
@@ -10,8 +11,6 @@ import { agentLimit, allowNewAgent, Refusal } from "../services/billing";
 
 // Named secret grants were removed on 25 December 2026. Older CLIs still offer their tools.
 const removedActions = ["discover", "read", "use", "create", "update", "delete", "activity", "rotation"];
-// The agent key is a random secret, so both halves of its private key can be derived from it.
-const privateKey = (key: string) => concat(deriveKey(key, "envi/agent/v2"), deriveKey(key, "envi/agent/v1"));
 const uuid = (s: unknown) =>
   typeof s === "string" &&
   /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(s);
@@ -45,7 +44,7 @@ export async function dashboard(c: Ctx) {
         SELECT id,name FROM organizations WHERE id IN (SELECT org_id FROM managed)
       ) entry), '[]') AS orgs,
       COALESCE((SELECT json_agg(entry) FROM (
-        SELECT id,org_id,name,state,NULLIF(expires_at,'infinity') AS expires_at,last_used_at,
+        SELECT id,org_id,name,state,ask_before_running,NULLIF(expires_at,'infinity') AS expires_at,last_used_at,
             CASE WHEN state='active' AND expires_at<=statement_timestamp() THEN 'expired' ELSE state END AS access_status
        FROM agents WHERE org_id IN (SELECT org_id FROM managed) ORDER BY name
       ) entry), '[]') AS agents,
@@ -130,7 +129,7 @@ export async function manage(c: Ctx) {
         const args = [
           org,
           await hashToken(key),
-          Buffer.from(publicKeyOf((await postQuantumOn(tx)) ? privateKey(key) : privateKey(key).subarray(32))),
+          Buffer.from(publicKeyOf((await postQuantumOn(tx)) ? agentPrivateKey(key) : agentPrivateKey(key).subarray(32))),
           minutes,
         ];
         let row;
@@ -198,7 +197,8 @@ export async function manage(c: Ctx) {
         await expireDecisions(tx,ended.id);
         target=ended.id;
       } else if (action === "edit_agent") {
-        if (!label(name)) return invalid(c);
+        const asks = body.ask_before_running;
+        if (!label(name) || (asks !== undefined && typeof asks !== "boolean")) return invalid(c);
         if (body.expires_in_minutes === undefined) {
           await tx.exec("UPDATE agents SET name=$2 WHERE id=$1", [id, name]);
         } else {
@@ -207,6 +207,13 @@ export async function manage(c: Ctx) {
             "UPDATE agents SET name=$2,expires_at=COALESCE(statement_timestamp()+make_interval(mins => $3::integer),'infinity'::timestamptz) WHERE id=$1",
             [id, name, body.expires_in_minutes],
           );
+        }
+        if (asks !== undefined && asks !== agent.ask_before_running) {
+          await tx.exec("UPDATE agents SET ask_before_running=$2 WHERE id=$1", [id, asks]);
+          // Commands waiting for an answer no longer need one: the agent is about to try them again.
+          if (!asks) await tx.exec(`UPDATE agent_task_requests SET status='expired' WHERE status='pending'
+            AND connection_id IN (SELECT id FROM agent_connections WHERE agent_id=$1)`, [id]);
+          await event(tx, id, asks ? "asking_on" : "asking_off", "identity", user);
         }
       } else if (action === "delete_agent") {
         await tx.exec("DELETE FROM agents WHERE id=$1", [id]);
@@ -313,6 +320,10 @@ export async function manage(c: Ctx) {
           return invalid(c);
         target = body.request;
       } else return invalid(c);
+      if (["edit_agent", "edit_connection", "connect"].includes(action)) {
+        await dropUnused(tx, id);
+        await shareEverything(deps, tx, whoOf(c), id);
+      }
       await event(tx, id, action, target, user);
       return c.json({ ok: true });
     });
@@ -391,8 +402,11 @@ export async function invoke(c: Ctx) {
           "readiness",
           "runtime",
         ].includes(action)
-      )
-        return connections(c, tx, agent, action, body);
+      ) {
+        const privateKey = agentPrivateKey(key);
+        if (action === "runtime") await upgradeAgentKey(tx, id, privateKey);
+        return connections(c, tx, agent, action, body, privateKey);
+      }
       if (removedActions.includes(action))
         return fail(c, 410, "removed", "Agents no longer use secret grants. Update the Envi CLI, then use envi_placeholders and envi_task.");
       if (action === "whoami")

@@ -369,7 +369,8 @@
   border-radius: var(--r-lg);
 }
 .page .agentDialog h2 { margin: 0 32px 12px 0; font-size: 20px; }
-.page .agentDialog form { margin-top: 16px; gap: 16px; }
+/* Dialogs opened from the drawer are outside .page. */
+.agentDialog form { display: grid; margin-top: 16px; gap: 16px; }
 .page .agentDialog .checks { display: grid; grid-template-columns: 1fr; gap: 4px; }
 .page .agentDialog .checks label { cursor: pointer; padding: 8px; align-items: center; }
 .page .agentDialog input[type=checkbox]:not([role=switch]) { accent-color: var(--accent); margin: 0; }

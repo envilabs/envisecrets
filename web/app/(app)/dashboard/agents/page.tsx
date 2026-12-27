@@ -1,6 +1,6 @@
 "use client";
 import { useConfirmation } from "@/components/confirmation";
-import AccessExpiry, { accessMinutes } from "@/components/access-expiry";
+import AccessExpiry, { AccessSwitch, accessMinutes } from "@/components/access-expiry";
 import { Retry, Skeleton } from "../resource";
 import { ProjectNavigation } from "@/components/project-navigation";
 import { AgentMark, deadline } from "./presence";
@@ -652,6 +652,7 @@ export default function Agents() {
                           <small>{projectScoped ? "" : names.join(", ") || "No project connected"}</small>
                         </span>
                         <span className={styles.agentFlags}>
+                          {a.ask_before_running === false && a.state !== "revoked" && <span className="badge">Doesn’t ask</span>}
                           {a.access_status !== "active" && <span className="badge" data-state={a.access_status}>{a.access_status}</span>}
                           {n > 0 && <span className="badge pending">{n} waiting</span>}
                         </span>
@@ -749,11 +750,21 @@ export default function Agents() {
                   >
                     <form
                       key={agent.id}
-                      onSubmit={(event) => {
+                      onSubmit={async (event) => {
                         event.preventDefault();
                         const fields = new FormData(event.currentTarget);
-                        void send("edit_agent", {
+                        const asks = fields.has("ask_before_running");
+                        if (agent.state !== "revoked" && !asks && agent.ask_before_running !== false && !(await ask({
+                          title: `Let ${agent.name} run commands without asking?`,
+                          description: `It can run any command with the secrets of its connected projects where tasks are allowed${
+                            links.some((l) => l.production && l.runtime) ? ", including production" : ""
+                          }. You won’t see a request first.`,
+                          action: "Stop asking",
+                          tone: "warning",
+                        }))) return;
+                        await send("edit_agent", {
                           name: fields.get("name"),
+                          ask_before_running: agent.state === "revoked" ? undefined : asks,
                           expires_in_minutes: agent.state === "revoked" ? undefined : accessMinutes(fields),
                         });
                       }}
@@ -772,6 +783,14 @@ export default function Agents() {
                         <AccessExpiry
                           expiresAt={agent.expires_at}
                           hint="Choose a duration to start a new timer when you save."
+                        />
+                      )}
+                      {agent.state !== "revoked" && (
+                        <AccessSwitch
+                          name="ask_before_running"
+                          label="Ask before running commands"
+                          hint="When off, the agent runs commands with your secrets without asking you, in production too if its project access includes it."
+                          defaultChecked={agent.ask_before_running !== false}
                         />
                       )}
                       <div className={styles.connectFooter}>
