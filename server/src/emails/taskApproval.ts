@@ -21,7 +21,7 @@ export function taskApprovalEmail(
       : reason === "new_secret"
         ? "It asks for a secret it was not approved for before."
         : reason === "unlock"
-          ? "You always allow this command. The agent started a new session or a value changed, so its secrets need unlocking again."
+          ? "You already allow this command. Its secrets need unlocking once."
         : reason === "production"
           ? "Production tasks ask every run."
           : "This task has not been approved before.";

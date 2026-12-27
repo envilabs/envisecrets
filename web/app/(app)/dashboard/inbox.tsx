@@ -12,7 +12,7 @@ const why: Record<string, string> = {
   changed: "The code changed since you allowed it.",
   new_secret: "It now uses a secret you haven’t allowed it to use.",
   production: "Production asks every time.",
-  unlock: "You always allow this. The agent restarted or a value changed, so its secrets need unlocking.",
+  unlock: "You already allow this. Its secrets need unlocking once.",
 };
 
 const files = (names: string[]) =>

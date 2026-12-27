@@ -769,6 +769,7 @@ CREATE TABLE agents (
  state text NOT NULL DEFAULT 'active' CHECK(state IN ('active','suspended','revoked')),
  expires_at timestamptz NOT NULL,
  last_used_at timestamptz,
+ ask_before_running boolean NOT NULL DEFAULT true,
  UNIQUE(org_id,name)
 );
 CREATE TABLE agent_grants (
@@ -827,6 +828,15 @@ CREATE TABLE agent_placeholders (
  UNIQUE(connection_id,environment_id,key_name)
 );
 CREATE INDEX IF NOT EXISTS agent_placeholders_env ON agent_placeholders(environment_id);
+-- An agent's own copy of an environment's data key, sealed to its agent key.
+CREATE TABLE agent_data_keys (
+  connection_id uuid NOT NULL REFERENCES agent_connections(id) ON DELETE CASCADE,
+  environment_id uuid NOT NULL REFERENCES environments(id) ON DELETE CASCADE,
+  key_version integer NOT NULL,
+  sealed bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(connection_id, environment_id)
+);
 -- Approved agent tasks are bound to a fingerprint of what they run, not just
 -- a command name. The allowlist stores the approved fingerprint; a changed
 -- fingerprint (or a new task, new secret, or production) files a request a

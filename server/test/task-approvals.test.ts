@@ -82,29 +82,17 @@ test("approved task is bound to its fingerprint: change blocks, deny is remember
   expect(list.allowed).toHaveLength(1);
   expect(list.allowed[0]).toMatchObject({ task_name: "dev", fingerprint: fp("a") });
 
-  // An always-allowed command stays allowed after a restart. Only its secrets need unlocking for the new session.
+  // An always-allowed command stays allowed after a restart, without asking to unlock its secrets.
   const restarted = { ...task(fp("a")), recipient: Buffer.from(newKeyPair().publicKey).toString("base64") };
-  const locked = await tool("runtime", restarted);
-  expect(locked.json.approval).toMatchObject({ status: "pending", reason: "unlock" });
-  expect((await decide(locked.json.approval.id, "once")).status).toBe(200);
   expect((await tool("runtime", restarted)).json.boxes).toHaveLength(3);
-  expect((await tool("runtime", restarted)).status).toBe(200);
-  expect((await pending()).pending).toHaveLength(0);
-  // The same for a post-quantum key, which today's CLI makes afresh each time it starts. One unlock is enough.
+  // The same for a post-quantum key, which today's CLI makes afresh each time it starts.
   const upgraded = { ...task(fp("a")), recipient: Buffer.from(xwing.keygen().publicKey).toString("base64") };
-  const sealedAway = await tool("runtime", upgraded);
-  expect(sealedAway.json.approval).toMatchObject({ status: "pending", reason: "unlock" });
-  expect((await decide(sealedAway.json.approval.id, "once")).status).toBe(200);
   expect((await tool("runtime", upgraded)).json.boxes).toHaveLength(3);
   expect((await pending()).pending).toHaveLength(0);
+  // The agent is told what it may already run.
+  expect((await tool("readiness", base)).json).toMatchObject({ asks_before_running: true, always_allowed: [["npm", "run", "dev"]] });
   // A key that nothing can be sealed to is refused, instead of asking a person again and again.
   expect((await tool("runtime", { ...task(fp("a")), recipient: "AAAA" })).status).toBe(400);
-  // Taking back "always allow" also stops an unlock that is still waiting.
-  const later = await tool("runtime", task(fp("a")));
-  await deps.db.exec("UPDATE agent_task_approvals SET fingerprint=$1", [fp("9")]);
-  expect((await decide(later.json.approval.id, "once")).status).toBe(409);
-  await deps.db.exec("UPDATE agent_task_approvals SET fingerprint=$1", [fp("a")]);
-  expect((await decide(later.json.approval.id, "once")).status).toBe(200);
 
   // Editing what the approved command runs (package.json or source) blocks it.
   const changed = await tool("runtime", task(fp("b"), ["package.json", "src/index.js"]));

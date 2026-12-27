@@ -10,6 +10,8 @@ const descriptions: Record<string, string> = {
   approve: "approved a request",
   deny: "denied a request",
   edit_agent: "updated agent settings",
+  asking_off: "let it run commands without asking",
+  asking_on: "made it ask before running commands",
   create: "created a secret",
   connect: "connected a project",
   disconnect: "disconnected a project",

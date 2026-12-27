@@ -5,6 +5,7 @@ export type Agent = Item & {
   access_status: string;
   expires_at: string | null;
   last_used_at: string | null;
+  ask_before_running?: boolean;
 };
 export type Dashboard = {
   sessions?: {id:string; agent_id:string; started_at:string; seen_at:string}[];
