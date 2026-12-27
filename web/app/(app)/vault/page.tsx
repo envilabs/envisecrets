@@ -15,7 +15,7 @@ import "./vault.css";
 
 export const metadata: Metadata = {
   title: "Envi Vault: passwords only you can open",
-  description: "A free, open-source place for passwords, cards, notes, contacts and secret phrases, locked on your device.",
+  description: "A free, open-source place for passwords, cards, notes, contacts and recovery phrases, locked on your device.",
   alternates: { canonical: "https://envisecrets.com/vault" },
 };
 
@@ -29,7 +29,7 @@ export default function VaultPage() {
       <section className="hero">
         <h1>Passwords <mark className="hl">only you</mark> can open</h1>
         <div className="intro">
-          <p>Envi Vault keeps your logins, cards, notes, contacts and secret phrases. Your device locks them before they go anywhere.</p>
+          <p>Envi Vault keeps your logins, cards, notes, contacts and recovery phrases. Your device locks them before they go anywhere.</p>
           <div className="get-buttons">
             <a className="button primary large" href={VAULT_URL}>Open Vault</a>
             <a className="button secondary large" href="#get">Add it to your phone</a>
@@ -55,7 +55,7 @@ export default function VaultPage() {
           <em>Type your master password to see the words</em>
         </div>
         <div className="pair">
-          <h2>Secret phrases get a second lock</h2>
+          <h2>Recovery phrases get a second lock</h2>
           <p>The words behind a crypto wallet are worth more than a password. Vault asks for your master password each time you look, even when it is already open.</p>
           <p>For large amounts, a hardware wallet and paper are still safer. We say so in the app too.</p>
         </div>

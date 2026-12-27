@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const CHAPTERS: Record<ProductId, { title: string; text: string; sight: ReactNode; scene: ReactNode }> = {
   vault: {
     title: "Passwords only you can open",
-    text: "Envi Vault keeps your logins, cards, notes, contacts and secret phrases. Your device locks them before they sync.",
+    text: "Envi Vault keeps your logins, cards, notes, contacts and recovery phrases. Your device locks them before they sync.",
     sight: "Your device locks everything before it syncs, and we can’t open it. Your master password never leaves your device.",
     scene: <LockScene />,
   },

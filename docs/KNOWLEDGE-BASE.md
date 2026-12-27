@@ -10,7 +10,7 @@ Envi is a secrets manager for your agents and your team. Tagline: "Secrets your 
 Each AI agent gets its own identity, asks before it runs, and leaves a receipt. Humans manage secrets in the dashboard; agents request names, and values are filled in the dashboard, never pasted into chat.
 
 This file is about Envi Secrets. Envi also makes two other products, with their own docs at docs.envisecrets.com:
-- Envi Vault (beta, vault.envisecrets.com): passwords, cards, notes, contacts and secret phrases that only the customer can open.
+- Envi Vault (beta, vault.envisecrets.com): passwords, cards, notes, contacts and recovery phrases that only the customer can open.
 - Envi Authenticator: sign-in codes, on Mac and on the web at authenticator.envisecrets.com.
 One Envi account signs in to all of them. Support can't open or recover what a customer keeps in Vault or Authenticator.
 
