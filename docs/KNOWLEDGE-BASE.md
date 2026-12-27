@@ -39,7 +39,7 @@ Core pieces:
 
 ## Agents and MCP
 
-- Agents connect through the Envi CLI MCP server (`envi mcp`). The agent verifies itself with `envi_whoami`, lists reachable projects with `envi_connections`, declares needed secret names with `envi_placeholders`, checks `envi_readiness`, and runs approved tasks with `envi_task`.
+- Agents connect through the Envi CLI MCP server (`envi mcp`). The agent verifies itself with `envi_whoami`, lists reachable projects with `envi_connections`, requests needed secret names with `envi_placeholders`, waits for the answer with `envi_wait`, and runs approved tasks with `envi_task`.
 - The agent sends the exact command and a description of what it does; the owner approves once or always allows this command from the bell beside their profile (email/push too, on by default). Changed code, new secrets and production runs ask again.
 - The fingerprint does not cover ignored files such as `node_modules`, files outside the working tree, or changes while a hot-reload dev server runs. Keep production secrets out of such tasks.
 - Agent access can expire (30 minutes, 40 minutes, 1 hour, or custom). Suspend pauses immediately; resume restores while the deadline is valid. Rotating a key invalidates the old key and disconnects its projects, which must be connected again.

@@ -47,6 +47,8 @@ test("agents have their own key, expiry and access decisions, and no secret gran
     expect(current.mcp.instructions).toContain("how_to_get");
     expect(current.mcp.instructions).toContain("separate envi_placeholders calls");
     expect(current.mcp.instructions).toContain("the bell in the dashboard");
+    expect(current.mcp.instructions).toContain("Never ask in chat whether you may request something");
+    expect(current.mcp.instructions).toContain("envi_wait");
     const temporary = (await admin("rotate", { agent: permanent.id, days: 17 })).json;
     const expiry = (await invoke("whoami", {}, temporary.key)).json.agent.expires_at;
     expect(Math.round((Date.parse(expiry) - Date.now()) / 86400000)).toBe(17);

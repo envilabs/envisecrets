@@ -12,6 +12,18 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-27",
+    version: "1.20.0",
+    title: "Agents ask, wait for you and carry on",
+    summary: "Approve a request in Envi and your agent continues by itself. No need to go back and tell it.",
+    changes: [
+      "Agents send a request straight away instead of asking you in chat whether they should.",
+      "They wait for secrets, access, deploys and commands, and continue a few seconds after you answer.",
+      "Removing a request tells the agent no, so it doesn’t ask again.",
+      "Update the CLI with envi update now, then restart your agent’s connection.",
+    ],
+  },
+  {
+    date: "2026-12-27",
     title: "Secret phrases are now called recovery phrases",
     summary: "Envi Vault uses the same name as most crypto wallets. Everything you saved is still there.",
     changes: [
