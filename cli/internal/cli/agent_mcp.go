@@ -124,9 +124,9 @@ func (client agentToolClient) do(ctx context.Context, action string, input any) 
 
 // This is the Envi tool contract, independent of the MCP wire protocol and
 // the CLI release string (local builds always use dev-envii).
-const agentMCPRevision = 10
+const agentMCPRevision = 11
 
-const fallbackInstructions = "Verify the agent ID with envi_whoami and check envi_connections before accessing any project. Request names through envi_placeholders with description, how_to_get and optional. Send separate calls for dev and prod using their environment IDs. Tell the owner to switch environments in Dashboard → Secrets to see each set. Check production permission and ask for authorization before making production changes. Never include values. Check envi_readiness before authorized tasks. Never reveal secrets or deploy without explicit permission."
+const fallbackInstructions = "Verify the agent ID with envi_whoami and check envi_connections before accessing any project. Request names through envi_placeholders with description, how_to_get and optional, without asking in chat first. It waits for the owner; while the answer is waiting, call envi_wait until it changes, then continue. Send separate calls for dev and prod using their environment IDs. Tell the owner to switch environments in Dashboard → Secrets to see each set. Check production permission and ask for authorization before making production changes. Never include values. Check envi_readiness before authorized tasks. Never reveal secrets or deploy without explicit permission."
 
 func (client *agentToolClient) instructions() string {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -165,16 +165,17 @@ func (a App) agentMCP() int {
 	client := agentToolClient{base, key, &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("redirect refused") }}, fmt.Sprintf("%x-%x-%x-%x-%x", nonce[:4], nonce[4:6], nonce[6:8], nonce[8:10], nonce[10:])}
 	s := mcp.NewServer(&mcp.Implementation{Name: "envi", Version: a.Version}, &mcp.ServerOptions{Instructions: client.instructions()})
 	agentTool[struct{}](s, client, "whoami", "Verify identity, check mcp.update_available and follow mcp.instructions for this session")
-	agentTool[deploymentArgs](s, client, "deploy", "Request human approval for a Vercel redeploy. Use envi_requests for the decision. Queue acceptance does not confirm deployment.")
-	agentTool[capabilityArgs](s, client, "capability", "Request a missing capability in one connected environment. Acknowledgement alone does not confer access.")
+	waits := newWaits()
+	requestTool[deploymentArgs](s, client, waits, "deploy", "Request human approval for a Vercel redeploy. Queue acceptance does not confirm deployment.")
+	requestTool[capabilityArgs](s, client, waits, "capability", "Request a missing capability in one connected environment. Acknowledgement alone does not confer access.")
 	agentTool[struct {
 		Environment string `json:"environment"`
 	}](s, client, "workflows", "List Vercel targets for envi_deploy. Never assume approval.")
-	agentTool[requestArgs](s, client, "request", "Ask the workspace owner for access that is missing, such as a project. They change the access themselves.")
+	requestTool[requestArgs](s, client, waits, "request", "Ask the workspace owner for access that is missing, such as a project. They change the access themselves.")
 	agentTool[struct{}](s, client, "requests", "Check request decisions")
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	if err := connectionTools(ctx, s, client); err != nil {
+	if err := connectionTools(ctx, s, client, waits); err != nil {
 		fmt.Fprintln(a.Err, err)
 		return ExitConfig
 	}

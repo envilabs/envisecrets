@@ -43,13 +43,22 @@ Connect with the Envi CLI as a local stdio MCP server: `envi mcp`, with `ENVI_AG
 | `envi_connections` | List projects and environments this agent can reach. Match targets by ID, never by name alone. |
 | `envi_environment` | Create a missing environment, only with permission. Production also needs explicit user authorization. |
 | `envi_expected` | List secret names already declared in an environment, including unfilled requests. |
-| `envi_placeholders` | Declare needed secret names with `description`, `how_to_get`, and `optional` where true. Never include values. |
+| `envi_placeholders` | Declare needed secret names with `description`, `how_to_get`, and `optional` where true, then wait for the values. Answers `ready`, `declined` or `waiting`. Never include values. |
+| `envi_wait` | Keep waiting for an answer without sending the request again. Send `environment` for secrets, or `request` for access and deploys. Repeat while the status is `waiting`. |
 | `envi_readiness` | Check filled vs runnable before running anything. Does not test external services. |
 | `envi_task` | `start` with `command` (exact argv) and `description` (plain English, what it does). A person approves once or always allows this command. `preview` shows names only; `status`/`stop` manage a run. |
 | `envi_workflows` | List the eligible Vercel target for one environment. |
 | `envi_capability` | Ask for task.run or secret.use with an environment ID, resource and short reason. Acknowledgement alone changes no permissions. |
-| `envi_deploy` | Request a Vercel redeploy for a mapped environment with a short reason. Check the decision with envi_requests and verify completion in Vercel. |
-| `envi_request` / `envi_requests` | Ask the owner for access once, then check the decision. |
+| `envi_deploy` | Request a Vercel redeploy for a mapped environment with a short reason. Waits for the decision. Verify completion in Vercel. |
+| `envi_request` / `envi_requests` | Ask the owner for access once and wait for the decision. `envi_requests` lists all of them. |
+
+## Request first, then wait
+
+Never ask in chat whether you may request something. Send the request, say in one line that it is in the bell, and wait. The person's answer in Envi is the permission.
+
+One call waits up to 50 seconds, because many clients stop a tool after a minute. While the status is `waiting`, follow the note: call `envi_wait`, or start the same command again. Don't end your turn. When the answer comes, continue without asking. After 30 minutes without an answer the note says to stop and tell the person. `ENVI_TASK_APPROVAL_TIMEOUT_SECONDS` in the client's environment changes how long one call waits.
+
+An agent that has ended its turn can't be woken by Envi. The person then has to write to it.
 
 ## Standard flows
 
@@ -57,12 +66,12 @@ Connect with the Envi CLI as a local stdio MCP server: `envi mcp`, with `ENVI_AG
 1. `envi_whoami`, then `envi_connections`. Match project and environment by ID. Reuse environments.
 2. `envi_expected`. If empty, inspect the app configuration for required and optional names.
 3. `envi_placeholders` once per environment. Separate calls for dev and prod, even for the same name. Mark `optional: true` only when the app works without it.
-4. The owner is notified by bell, email and push (on by default, off in Settings). Tell them to fill the names from the notification. Group required and optional separately. Keep coding while they fill.
-5. `envi_readiness` to confirm the values are filled.
+4. The owner is notified by bell, email and push (on by default, off in Settings). Say which names you asked for, required and optional separately. Do work that needs no secrets first.
+5. `envi_wait` until the status is `ready`, then continue. `declined` means the person removed a request: don't send it again.
 
 ### Run a command with secrets
 1. Send the exact command (argv) and a plain-English `description` of what it does with `envi_task` start. Preview first if unsure; it shows names only and never runs.
-2. The owner gets a bell/email/push notification and approves once or always allows this command. Changed code, a new secret, or any production run asks again. Tell the human to answer it. Do not retry in a loop.
+2. The owner gets a bell/email/push notification and approves once or always allows this command. Changed code, a new secret, or any production run asks again. While the status is `waiting`, start the same command again and don't change files in the folder.
 3. Check status before retrying anything. Never retry an uncertain deployment automatically. Never deploy without explicit authorization.
 
 
@@ -87,7 +96,7 @@ Connect with the Envi CLI as a local stdio MCP server: `envi mcp`, with `ENVI_AG
 | Secret not filled | Owner fills it from the bell notification or Dashboard → Secrets. |
 | `cli_outdated` | The CLI is too old to run commands. Run `envi update now`, then restart the MCP connection. |
 | `Envi request failed (410)` | The tool belonged to secret grants, which are gone. Update the CLI and use `envi_placeholders` and `envi_task`. |
-| Task waits | Approval card filed. Human answers from the bell: approve once, always allow, or deny. |
+| Task waits | Approval card filed. Human answers from the bell: approve once, always allow, or deny. Start the same command again to keep waiting. |
 | Code changed, asked again | Working tree fingerprint changed. That is the protection working. |
 | `mcp.update_available` | Update the CLI, restart the MCP connection. New tools may be missing until then. |
 | 4th agent refused | Free plan limit. Upgrade, or revoke/delete an agent to free a slot. |

@@ -11,7 +11,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -75,7 +74,7 @@ func (r *recipientKey) fallBack() bool {
 	return changed
 }
 
-func connectionTools(session context.Context, s *mcp.Server, client agentToolClient) error {
+func connectionTools(session context.Context, s *mcp.Server, client agentToolClient, waits *waits) error {
 	private, err := newPostQuantumKey()
 	if err != nil {
 		return err
@@ -122,6 +121,9 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 		}
 		return state, nil
 	}
+	waitForValues := func(ctx context.Context, env string) (map[string]any, error) {
+		return waits.forValues(ctx, env, func() (map[string]any, error) { return readiness(ctx, "readiness", env, nil) })
+	}
 	registerInventory := func(name, description string) {
 		mcp.AddTool(s, &mcp.Tool{Name: name, Description: description}, func(ctx context.Context, _ *mcp.CallToolRequest, in checkInput) (*mcp.CallToolResult, any, error) {
 			state, err := readiness(ctx, "readiness", in.Environment, nil)
@@ -132,15 +134,39 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 	registerInventory("envi_readiness", "Check declared secrets, required missing names and session task approvals. Does not test services or infrastructure.")
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "envi_placeholders",
-		Description: `Declare secret names. Example: {"environment":"<id>","keys":[{"name":"DATABASE_URL","description":"Application database","how_to_get":"Ask the project owner"}]}. Strings such as "DATABASE_URL" are accepted as shorthand. Use optional:true only when the app can run without the key. Never include credential values.`,
+		Description: `Ask a person for secrets by name. The request goes out at once, so don't ask in chat first. Waits for the values, then answers ready, declined or waiting; while it is waiting, call envi_wait. Example: {"environment":"<id>","keys":[{"name":"DATABASE_URL","description":"Application database","how_to_get":"Ask the project owner"}]}. Strings such as "DATABASE_URL" are accepted as shorthand. Use optional:true only when the app can run without the key. Never include credential values.`,
 		InputSchema: json.RawMessage(`{"type":"object","required":["environment","keys"],"properties":{"environment":{"type":"string"},"keys":{"type":"array","items":{"anyOf":[{"type":"string"},{"type":"object","required":["name"],"properties":{"name":{"type":"string"},"description":{"type":"string"},"how_to_get":{"type":"string"},"optional":{"type":"boolean"}}}]}}}}`),
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in placeholderInput) (*mcp.CallToolResult, any, error) {
-		state, err := readiness(ctx, "placeholders", in.Environment, in.Keys)
+		if _, err := readiness(ctx, "placeholders", in.Environment, in.Keys); err != nil {
+			return nil, nil, err
+		}
+		required := []string{}
+		for _, key := range in.Keys {
+			if !key.Optional {
+				required = append(required, key.Name)
+			}
+		}
+		waits.add(in.Environment, required)
+		state, err := waitForValues(ctx, in.Environment)
+		return nil, state, err
+	})
+	mcp.AddTool(s, &mcp.Tool{Name: "envi_wait", Description: "Keep waiting for a person's answer, without sending the request again. Send environment for requested secrets, or request for an access, capability or deployment request. Answers as soon as they do. While the answer is waiting, call it again."}, func(ctx context.Context, _ *mcp.CallToolRequest, in waitInput) (*mcp.CallToolResult, any, error) {
+		if (in.Environment == "") == (in.Request == "") {
+			return nil, nil, errors.New("Send either environment or request")
+		}
+		if in.Request != "" {
+			answer, err := waits.forRequest(ctx, client, in.Request)
+			if err != nil {
+				return nil, nil, err
+			}
+			return nil, answer, nil
+		}
+		state, err := waitForValues(ctx, in.Environment)
 		return nil, state, err
 	})
 	var mu sync.Mutex
 	running := map[[2]string]*taskState{}
-	mcp.AddTool(s, &mcp.Tool{Name: "envi_task", Description: "Run a command with this environment\u2019s secrets. Send command (argv array) and description (plain English, what it does); a person approves once or always allows this command from their notifications. Start waits for their decision, then answers with the result: completed, failed with an exit_code, or running if it takes longer. Output is never returned, because it could contain secrets. Status with the same command checks it again; status without a command lists everything this session started. Closing the session stops its commands. Preview reveals variable names only and never runs anything."}, func(ctx context.Context, _ *mcp.CallToolRequest, in taskInput) (*mcp.CallToolResult, any, error) {
+	mcp.AddTool(s, &mcp.Tool{Name: "envi_task", Description: "Run a command with this environment\u2019s secrets. Send command (argv array) and description (plain English, what it does); a person approves once or always allows this command from their notifications. Start asks them at once, so don\u2019t ask in chat first. It waits for their decision, then answers with the result: waiting (call start again with the same command), completed, failed with an exit_code, or running if it takes longer. Output is never returned, because it could contain secrets. Status with the same command checks it again; status without a command lists everything this session started. Closing the session stops its commands. Preview reveals variable names only and never runs anything."}, func(ctx context.Context, _ *mcp.CallToolRequest, in taskInput) (*mcp.CallToolResult, any, error) {
 		if in.Action == "list" || in.Action == "preview" {
 			state, err := readiness(ctx, "readiness", in.Environment, nil)
 			if err != nil {
@@ -263,13 +289,7 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 		if err != nil {
 			return nil, nil, err
 		}
-		wait := 5 * time.Minute
-		if raw := os.Getenv("ENVI_TASK_APPROVAL_TIMEOUT_SECONDS"); raw != "" {
-			if seconds, err := strconv.Atoi(raw); err == nil && seconds >= 0 && seconds <= 3600 {
-				wait = time.Duration(seconds) * time.Second
-			}
-		}
-		deadline := time.Now().Add(wait)
+		deadline := time.Now().Add(answerWait())
 		var data []byte
 		for {
 			status, body, err := client.callRaw(ctx, "runtime", map[string]any{
@@ -284,6 +304,7 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 				return nil, nil, err
 			}
 			if status == 200 {
+				waits.answered(in.Environment + "\n" + in.Task)
 				data = body
 				break
 			}
@@ -296,6 +317,7 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 			}
 			_ = json.Unmarshal(body, &refusal)
 			if refusal.Approval.Status == "denied" {
+				waits.answered(in.Environment + "\n" + in.Task)
 				return nil, nil, errors.New("A person denied this exact command. Do not retry it unchanged")
 			}
 			if refusal.Approval.Status != "pending" {
@@ -305,12 +327,12 @@ func connectionTools(session context.Context, s *mcp.Server, client agentToolCli
 				return nil, nil, errors.New("Task access is unavailable. Check project task permissions and required approvals with envi_readiness")
 			}
 			if time.Now().After(deadline) {
-				return nil, nil, errors.New("Still waiting for a person to answer. Ask them to open the bell in the Envi dashboard, then start it again")
+				return nil, waitingReport(in.Task, waits.waitingNote(in.Environment+"\n"+in.Task) == noteGivenUp), nil
 			}
 			select {
 			case <-ctx.Done():
 				return nil, nil, ctx.Err()
-			case <-time.After(3 * time.Second):
+			case <-time.After(answerPoll):
 			}
 			// The code may have changed while waiting; approval binds to the
 			// fingerprint that was approved, so recompute before each retry.

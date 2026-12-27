@@ -46,6 +46,16 @@ func (t *taskState) report(name string) taskReport {
 	return taskReport{Task: name, Status: t.Status, ExitCode: t.ExitCode, Note: taskNotes[t.Status]}
 }
 
+// waitingReport is for a command nobody has answered yet. Starting it again picks up the same question, so no new card
+// is made as long as the code stays the same.
+func waitingReport(name string, givenUp bool) taskReport {
+	note := "A person has been asked and hasn't answered yet. Call envi_task start again now with the same command and description, and keep doing so until the answer comes. Don't end your turn, don't ask in chat, and don't change files here meanwhile, because changed code needs a new answer."
+	if givenUp {
+		note = "Nobody has answered for a long time. Tell the person that this command waits for them in the bell of the Envi dashboard, then stop. When they reply, start it again."
+	}
+	return taskReport{Task: name, Status: "waiting", Note: note}
+}
+
 // end records how the command finished. A command stopped by a signal has no exit code.
 func (t *taskState) end(err error) {
 	t.Status = "completed"

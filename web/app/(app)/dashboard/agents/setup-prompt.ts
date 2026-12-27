@@ -14,5 +14,7 @@ export function setupPrompt(host: string, agentId: string) {
 
 Use ENVI_AGENT_KEY from the client's secure environment. If it is missing, pause and ask me to add it through the client's secret settings. Never ask me to paste it into chat, print it, write it to a file, or use my personal login.
 
-Call envi_whoami and verify that agent.id is ${agentId}. Stop if it differs. Follow mcp.instructions and tell me if mcp.update_available is true. Call envi_connections and report the available projects and environments. Ask before changing production or deploying.`;
+Call envi_whoami and verify that agent.id is ${agentId}. Stop if it differs. Follow mcp.instructions and tell me if mcp.update_available is true. Call envi_connections and report the available projects and environments.
+
+When you need a secret, access or a command run with secrets, send the request to Envi at once and tell me it is there. Do not ask me in chat first. Wait for my answer in Envi, then continue by yourself. Do not create a production environment or deploy unless I asked for it.`;
 }
