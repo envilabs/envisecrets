@@ -27,7 +27,7 @@ Source: `server/src/app.ts`
 | Method | Path | Middleware | Input | What it does |
 |---|---|---|---|---|
 | GET | `/health` | none | none | Liveness check. Returns `{"status":"ok"}`. |
-| GET | `/instance` | none | none | How this server signs people in: `{mode, sign_in: "email" or "password", passwords, billing, oauth, auth?}`. `passwords` is true when Envi Cloud accounts sign in email-first (a password only when the address is new). `oauth` lists wired providers (`["github"]`), empty when off. `auth` is the address of Envi Auth, present when it signs people in. The dashboard and CLI read it. |
+| GET | `/instance` | none | none | How this server signs people in: `{mode, sign_in: "email" or "password", passwords, billing, oauth, auth?, api_url?}`. `passwords` is true when Envi Cloud accounts sign in email-first (a password only when the address is new). `oauth` lists wired providers (`["github"]`), empty when off. `auth` is the address of Envi Auth, present when it signs people in. `api_url` is the public address of this API, present when `ENVI_PUBLIC_API_URL` is set; the dashboard puts it in the CLI commands of a self-hosted instance. The dashboard and CLI read it. |
 
 ## Sign-in (Envi Auth, Envi Cloud)
 

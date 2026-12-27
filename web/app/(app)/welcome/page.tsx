@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Brand from "@/components/brand";
 import LogoutButton from "@/components/logout-button";
 import { account, displayName, instance } from "@/lib/server-api";
-import { INSTALL_CLI } from "@/lib/site";
+import { cliSetup } from "@/lib/cli-setup";
 import CopyCommand from "../auth/copy-command";
 import SkipButton from "./skip-button";
 import StartTeamButton from "./start-team-button";
@@ -15,6 +15,8 @@ export default async function WelcomePage() {
   const [user, server] = await Promise.all([account(), instance()]);
   if (!user) redirect("/auth");
   if (user.Onboarded) redirect("/dashboard");
+
+  const cli = cliSetup(server);
 
   return (
     <main className="product-page welcome">
@@ -33,11 +35,12 @@ export default async function WelcomePage() {
         <section className="panel">
           <div className="panel-head"><h2>Run in your terminal</h2></div>
           <div className="welcome-commands">
-            {!local && <CopyCommand command={INSTALL_CLI} />}
-            <CopyCommand command={local ? "envii auth" : "envi auth"} />
+            {!local && <CopyCommand command={cli.install} />}
+            <CopyCommand command={local ? "envii auth" : cli.signIn} />
           </div>
+          {!local && !cli.known && <p className="welcome-hint">Replace the address with your API’s. Whoever set up this server has it.</p>}
         </section>
-        {!local && <section className="panel">
+        {!local && server.billing && <section className="panel">
           <div className="panel-head"><h2>Team</h2></div>
           <p className="welcome-hint">Team is billed monthly by invoice — pay by card or transfer at checkout. Add your card now and your first month is free.</p>
           <StartTeamButton />
