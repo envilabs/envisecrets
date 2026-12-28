@@ -4,7 +4,8 @@ import { generateSecret } from "./utils";
 
 export type Person = { email: string; role: "admin" | "contributor" };
 export type Credentials = Person & { password: string };
-export const source = "8cf08a716a33222cff9506891fb1365945c9569b";
+// The commit of the release a new server gets (v1.20.2). Move it when a release matters to self-hosted servers.
+export const source = "bd81e89e53849cb457baba1aedfa597c50ff78f4";
 export const phases = [
   "Create machine",
   "Prepare storage",
