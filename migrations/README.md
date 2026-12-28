@@ -7,4 +7,8 @@ The numbered files are the changes applied, in order, to databases that already 
 change was made. They start at `002`: the original schema was the baseline, and it is part of
 `schema.sql` rather than a file of its own.
 
+`envi-instance update` applies the numbered files a self-hosted instance doesn't have yet and records them
+in `envi_migrations`. Each file runs in one transaction with its record, so don't put `BEGIN`, `COMMIT` or
+`CREATE INDEX CONCURRENTLY` in new ones.
+
 When the schema changes, add the next numbered file and make the same change in `schema.sql`.

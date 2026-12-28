@@ -84,25 +84,95 @@ backup() {
   say "${D}The dump holds secrets encrypted with ENVI_ENCRYPTION_KEY from $ROOT/.env; keep a copy of that file too, somewhere else.${N}"
 }
 
+REPO="shellhaki/envi"
+releases() { curl -fsSL --retry 3 "https://api.github.com/repos/$REPO/releases?per_page=15" | sed -nE 's/.*"tag_name": *"(v[0-9.]+)".*/\1/p'; }
+# fetch downloads the source of a version into a folder.
+fetch() { mkdir -p "$2" && curl -fsSL --retry 3 "https://github.com/$REPO/archive/$1.tar.gz" | tar -xz -C "$2" --strip-components=1; }
+
+# sql runs psql on a database: the instance's own, or the scratch one used to compare structures.
+sql() { local db="$1"; shift; compose exec -T postgres psql -X -q -At -U envi "$db" -v ON_ERROR_STOP=1 "$@"; }
+
+# structure lists a database's columns, constraints and indexes, one per line.
+structure() {
+  sql "$1" -c "SELECT 'column '||table_name||'.'||column_name||' '||data_type||' '||is_nullable FROM information_schema.columns WHERE table_schema = 'public'
+    UNION ALL SELECT 'constraint '||conrelid::regclass||' '||pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace = 'public'::regnamespace AND conrelid <> 0
+    UNION ALL SELECT 'index '||indexdef FROM pg_indexes WHERE schemaname = 'public'" | LC_ALL=C sort
+}
+
+# newest_migration prints the number of the last migration in a source folder.
+newest_migration() { find "$1/migrations" -name '[0-9]*.sql' | sed -E 's|.*/([0-9]+)_.*|\1|' | sort -n | tail -1; }
+
+# has_schema_of says whether the database already has everything in a source folder's schema.sql.
+has_schema_of() {
+  [ -f "$1/migrations/schema.sql" ] || return 1
+  local missing
+  sql postgres -c "DROP DATABASE IF EXISTS envi_compare" -c "CREATE DATABASE envi_compare" 2>/dev/null
+  sql envi_compare < "$1/migrations/schema.sql" >/dev/null 2>&1 || return 1
+  missing=$(LC_ALL=C comm -23 <(structure envi_compare) <(structure envi) | wc -l)
+  sql postgres -c "DROP DATABASE envi_compare"
+  [ "$missing" -eq 0 ]
+}
+
+# database_version prints the last migration the database has. Updates record it in envi_migrations. An instance
+# that was never updated has no record, so compare it with the source it runs. An update that failed under an
+# older envi-instance can have replaced that source already, so then try the previous one and past releases.
+database_version() {
+  local work="$1" dir ref
+  if [ -n "$(sql envi -c "SELECT to_regclass('public.envi_migrations')")" ]; then
+    sql envi -c "SELECT max(version) FROM envi_migrations"
+    return
+  fi
+  for dir in "$ROOT/src" "$ROOT/src.previous"; do
+    if has_schema_of "$dir"; then newest_migration "$dir"; return; fi
+  done
+  # Only that failed update leaves bachs_events behind; without it the database was changed by hand, so don't guess.
+  [ -n "$(sql envi -c "SELECT to_regclass('public.bachs_events')")" ] || return 1
+  for ref in $(releases); do
+    # Only that release's schema.sql, then the names of its migrations: not its whole source.
+    dir="$work/$ref"
+    mkdir -p "$dir/migrations"
+    curl -fsSL --retry 3 "https://raw.githubusercontent.com/$REPO/$ref/migrations/schema.sql" -o "$dir/migrations/schema.sql" || continue
+    if has_schema_of "$dir"; then
+      curl -fsSL --retry 3 "https://api.github.com/repos/$REPO/contents/migrations?ref=$ref" | sed -nE 's/.*"name": *"([0-9]+)_.*\.sql".*/\1/p' | sort -n | tail -1
+      return
+    fi
+  done
+  return 1
+}
+
+# migrate applies the migrations the database doesn't have yet. Each one and its record succeed or fail together.
+migrate() {
+  local new="$1" current="$2" file version
+  sql envi -c "SET client_min_messages = warning" -c "CREATE TABLE IF NOT EXISTS envi_migrations (version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())" \
+    -c "INSERT INTO envi_migrations (version) VALUES ($((10#$current))) ON CONFLICT DO NOTHING" || return 1
+  for file in "$new"/migrations/[0-9]*.sql; do
+    version=$(basename "$file" | sed -E 's/^([0-9]+)_.*/\1/')
+    if [ "$((10#$version))" -le "$((10#$current))" ]; then continue; fi
+    say "  $(basename "$file" .sql)"
+    sql envi -1 -f - -c "INSERT INTO envi_migrations (version) VALUES ($((10#$version)))" < "$file" >/dev/null || return 1
+  done
+}
+
 update() {
   as_root update
-  local ref="${1:-}"
-  if [ -z "$ref" ]; then
-    ref=$(curl -fsSL https://api.github.com/repos/shellhaki/envi/releases/latest | grep '"tag_name"' | head -1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
-  fi
+  local ref="${1:-}" work current
+  if [ -z "$ref" ]; then ref=$(releases | head -1); fi
   [ -n "$ref" ] || fail "couldn't find the latest release; pass one: envi-instance update v1.5.0"
   say "${C}→${N} backing up first"
   backup
   say "${C}→${N} downloading $ref"
-  local work; work=$(mktemp -d)
-  curl -fsSL "https://github.com/shellhaki/envi/archive/$ref.tar.gz" | tar -xz -C "$work" --strip-components=1
+  work=$(mktemp -d)
+  fetch "$ref" "$work/new" || fail "couldn't download $ref. Nothing was changed."
+  # The database first: if this stops, the version you have keeps running and you can run the update again.
+  say "${C}→${N} updating the database"
+  current=$(database_version "$work") || fail "couldn't tell which version this database is from. Nothing was changed. Help: $DOCS"
+  migrate "$work/new" "$current" || fail "a database change failed and was undone. Your current version is still running."
   rm -rf "$ROOT/src.previous"; [ -d "$ROOT/src" ] && mv "$ROOT/src" "$ROOT/src.previous"
-  mv "$work" "$ROOT/src"
+  mv "$work/new" "$ROOT/src"
+  rm -rf "$work"
   sed -i "s/^ENVI_SOURCE_REF=.*/ENVI_SOURCE_REF=$ref/" "$ROOT/.env"
   cp "$ROOT"/src/selfhost/compose*.yml "$ROOT/"
   if [ "$RUNTIME" = pm2 ]; then cp "$ROOT/src/selfhost/ecosystem.config.cjs" "$ROOT/"; fi
-  say "${C}→${N} applying database migrations"
-  for f in "$ROOT"/src/migrations/[0-9]*.sql; do compose exec -T postgres psql -q -U envi envi -v ON_ERROR_STOP=1 < "$f" >/dev/null; done
   say "${C}→${N} rebuilding"
   if [ "$RUNTIME" = "pm2" ]; then
     (cd "$ROOT/src/server" && bun install --frozen-lockfile --production >/dev/null && bun compile src/server.ts --outfile envi-api)
@@ -112,6 +182,7 @@ update() {
   else
     compose up -d --build
   fi
+  install -m 755 "$ROOT/src/selfhost/envi-instance" /usr/local/bin/envi-instance
   say "${G}✓${N} updated to $ref. The previous version is in $ROOT/src.previous."
 }
 
