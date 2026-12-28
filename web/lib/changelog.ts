@@ -12,6 +12,17 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
+    version: "1.20.2",
+    title: "Updating a self-hosted server works again",
+    summary: "envi-instance update stopped with an error on most servers. Boxd also set up new servers with a version from 22 December.",
+    changes: [
+      "Updates now apply only the database changes your server doesn’t have yet. If one fails, it’s undone and your current version keeps running.",
+      "Installed before v1.20.2? Replace the update command once, then update. The steps are in the docs under Self-hosting, Operations.",
+      "Self-host with Boxd now installs v1.20.2, so new servers no longer ask for a card.",
+    ],
+  },
+  {
+    date: "2026-12-28",
     version: "1.20.1",
     title: "Self-hosted Envi no longer asks for a card",
     summary: "The first screen on your own server showed an offer for Envi Cloud’s paid plan. It’s gone: a self-hosted Envi is free.",
