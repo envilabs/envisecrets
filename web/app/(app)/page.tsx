@@ -44,7 +44,7 @@ const CHAPTERS: Record<ProductId, { title: string; text: string; sight: ReactNod
   },
   send: {
     title: "Share a password without leaving it in the chat",
-    text: "Envi Send turns a login, an .env file or a document into a link. Only the people you choose can open it, and it stops working when you say.",
+    text: "Envi Send turns a login, a note or a document into a link. Only the people you choose can open it, and it stops working when you say.",
     sight: "Your browser locks it, and the key travels in the part of the link that never reaches us. We see who it’s for, not what it is.",
     scene: <LinkScene />,
   },
@@ -87,7 +87,7 @@ export default async function Home() {
             <p className="which"><ProductMark id={p.id} /><strong>{p.name}</strong>{p.live ? "Available now" : "Coming soon"}</p>
             <h2>{title}</h2>
             <p>{text}</p>
-            <Link className="button secondary large" href={p.href}>See {p.name}</Link>
+            <div className="actions"><a className="button accent large" href={p.start.href}>{p.start.label}</a><Link className="button secondary large" href={p.href}>About {p.name}</Link></div>
           </div>
           {scene}
         </section>;

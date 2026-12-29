@@ -1,21 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ArrowRight } from "@/components/icons";
 import ProductMark from "@/components/product-mark";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 
-// The product windows side by side, with the last one waiting behind. Choosing a product slides its window to the front.
+// A card for each product with the button that starts it, over their windows. Choosing a card, or a window, slides that
+// window to the front. The last one waits behind.
 export default function ProductStage({ windows, children }: { windows: Record<ProductId, ReactNode>; children?: ReactNode }) {
   const [front, setFront] = useState(0);
-  const product = PRODUCTS[front];
   return <div className="stage-area">
-    <div className="stage-tabs" role="group" aria-label="Choose a product">
-      {PRODUCTS.map((p, i) => <button key={p.id} type="button" aria-pressed={i === front} onClick={() => setFront(i)}>
-        <ProductMark id={p.id} /><span><strong>{p.name}</strong><small>{p.live ? "Available now" : "Coming soon"}</small></span>
-      </button>)}
-    </div>
+    <ul className="stage-cards">
+      {PRODUCTS.map((p, i) => <li key={p.id} data-front={i === front || undefined}>
+        <button type="button" aria-pressed={i === front} onClick={() => setFront(i)}>
+          <ProductMark id={p.id} /><strong>{p.name}</strong><span>{p.job}</span>
+        </button>
+        <a className="button" href={p.start.href}>{p.start.label}</a>
+      </li>)}
+    </ul>
     <div className="stage">
       {children}
       {PRODUCTS.map((p, i) => {
@@ -23,8 +24,5 @@ export default function ProductStage({ windows, children }: { windows: Record<Pr
         return <div key={p.id} className={`stage-window ${place}`} aria-hidden="true" onClick={() => setFront(i)}>{windows[p.id]}</div>;
       })}
     </div>
-    <p className="stage-line" aria-live="polite">
-      <span>{product.line}.</span> <Link href={product.href}>See {product.name} <ArrowRight aria-hidden="true" /></Link>
-    </p>
   </div>;
 }

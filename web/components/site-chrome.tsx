@@ -3,13 +3,10 @@ import { Menu } from "@/components/icons";
 import { GitHubMark } from "@/app/(app)/auth/oauth-buttons";
 import Brand from "@/components/brand";
 import ThemeToggle, { MobileMenu } from "@/components/theme-toggle";
-import { PRODUCTS, type ProductId } from "@/lib/products";
-import { AUTHENTICATOR_URL, CLOUD_URL, DOCS_URL as DOCS, ORG_URL, SEND_URL, SIGN_IN_URL, VAULT_URL } from "@/lib/site";
+import { PRODUCTS, productOf, type ProductId } from "@/lib/products";
+import { DOCS_URL as DOCS, ORG_URL, SIGN_IN_URL } from "@/lib/site";
 
-// Where "Sign in" goes: a product's page opens that product.
-const START: Record<ProductId, string> = { vault: VAULT_URL, authenticator: AUTHENTICATOR_URL, send: SEND_URL, secrets: `${CLOUD_URL}/auth` };
-
-// The header and footer of the public pages.
+// The header and footer of the public pages. On a product's page, the button opens that product.
 export function SiteHeader({ current }: { current?: ProductId }) {
   const links = <>
     {PRODUCTS.map((p) => <Link key={p.id} href={p.href} aria-current={p.id === current ? "page" : undefined}>{p.name}</Link>)}
@@ -27,7 +24,7 @@ export function SiteHeader({ current }: { current?: ProductId }) {
           <a className="icon-button repo-button" href={ORG_URL} aria-label="Envi on GitHub"><GitHubMark /></a>
           <ThemeToggle />
           <MobileMenu className="site-nav-mobile" label="Menu" panelId="site-nav-mobile-nav" panelLabel="Primary" trigger={<Menu aria-hidden="true" />}>{links}</MobileMenu>
-          <a className="button primary" href={current ? START[current] : SIGN_IN_URL}>Sign in</a>
+          <a className="button primary" href={current ? productOf(current).url : SIGN_IN_URL}>{current ? `Open ${productOf(current).name}` : "Sign in"}</a>
         </div>
       </div>
     </header>

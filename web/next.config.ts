@@ -9,8 +9,12 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   output: "standalone",
   images: { unoptimized: true },
-  // Settings moved inside the dashboard. Browsers keep the #section when they follow this.
-  redirects: async () => [{ source: "/settings", destination: "/dashboard/account", permanent: false }],
+  redirects: async () => [
+    // The page of a desktop app that is gone, and later of the CLI alone.
+    { source: "/download", destination: "/secrets#install", permanent: true },
+    // Settings moved inside the dashboard. Browsers keep the #section when they follow this.
+    { source: "/settings", destination: "/dashboard/account", permanent: false },
+  ],
 };
 
 // remark-gfm draws the tables. It is named, not imported, because Turbopack takes only plain values.

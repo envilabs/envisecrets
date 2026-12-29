@@ -57,7 +57,7 @@ const onHash = (tell: () => void) => {
 };
 
 /** Starts on the visitor's own system and shows how to get the app there. The others are one press away. */
-export default function DevicePicker({ found, previews, code }: { found: Device | null; previews: Record<Device, ReactNode>; code: ReactNode }) {
+export default function DevicePicker({ found, code }: { found: Device | null; code: ReactNode }) {
   // The choice lives in the address, so it can be shared.
   const asked = useSyncExternalStore(onHash, () => window.location.hash.slice(1), () => "");
   // An iPad says it is a Mac, but no Mac has a touch screen.
@@ -73,20 +73,17 @@ export default function DevicePicker({ found, previews, code }: { found: Device 
   const phone = device === "android" || device === "iphone";
   const ownPhone = own === "android" || own === "iphone";
 
-  return <div className="picker" id="get">
+  return <div className="picker">
     <div className="picker-tabs" role="group" aria-label="Choose your device">
       {DEVICES.map((d) => <button key={d} type="button" aria-pressed={d === device} onClick={() => choose(d)}>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={ICONS[d]} /></svg>{DEVICE_NAMES[d]}
       </button>)}
     </div>
     <div className="picker-get" aria-live="polite" key={device}>
-      <h2 className="sr-only">Get it for {DEVICE_NAMES[device]}</h2>
+      <h3 className="sr-only">Get it for {DEVICE_NAMES[device]}</h3>
       <div className="picker-how">{GET[device]}</div>
       {phone && !ownPhone && <figure className="picker-code">{code}<figcaption>Scan to open this page on your phone</figcaption></figure>}
     </div>
     <p className="picker-web">{device === "iphone" ? "It works without a connection too." : <>Nothing to install: <a href={AUTHENTICATOR_URL}>use it in your browser</a></>}</p>
-    <div className={`picker-stage ${phone ? "phone" : "computer"}`} aria-hidden="true">
-      {previews[device]}
-    </div>
   </div>;
 }

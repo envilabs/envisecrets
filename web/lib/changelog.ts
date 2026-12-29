@@ -19,12 +19,13 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
     title: "Envi Send: links for passwords and files that stop working",
-    summary: "Turn a login, an .env file or a document into a link that only the right person can open. It’s free while in beta, at send.envisecrets.com.",
+    summary: "Turn a login, a note or a document into a link that only the right person can open. It’s free while in beta, at send.envisecrets.com.",
     changes: [
       "Your browser locks what you send. The key travels in the link and never reaches us.",
       "The people you choose confirm their email with a code. They don’t need an Envi account.",
       "See who opened it, replace the link, change when it ends, or cancel it.",
       "New pages for security, privacy, terms and pricing, for all of Envi.",
+      "Every product has one page of the same design. The home page has a button for each, and each service now opens straight away.",
     ],
   },
   {

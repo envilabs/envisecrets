@@ -139,12 +139,14 @@ Do not mix in other icon sets, except brand marks (GitHub, Google) drawn as inli
 
 ## The homepage and product pages
 
-`/`, `/authenticator` and `/vault` share `web/app/(app)/envi.css`. They use the look of the Secrets page: one framed 1200px column, one ember phrase in the headline, and product windows over the ember strands.
+A product has one landing page, at `envisecrets.com/<product>`. Its own address, such as `vault.envisecrets.com`, opens the service and never shows a landing page.
 
+- `/vault`, `/authenticator`, `/send` and `/secrets` are one component, `components/landing/product-page`. The words and pictures change. The order never does: headline beside a window, three steps, three points on black, getting started, cost, one last button. A new product gets a page by filling in the same parts.
+- `lib/products.ts` has the address, the job and the first button (`start`) of each product. Every page takes them from there.
+- The home page has a card for each product with its job and its button, before anyone scrolls. Below, each has a section with the same button and a link to its page.
 - Show the product, not a description of it. `components/landing/product-windows.tsx` holds a window for each product, built from markup so it stays sharp. Windows are dark in both themes, hidden from screen readers, and use made-up names and values only.
 - The home headline says what Envi is for, across all products. It never leads with the account or with one product.
-- The home hero has a window for every product. `product-stage.tsx` slides the chosen one to the front. To release a product, set `live` in `web/lib/products.ts`.
-- `/authenticator` opens on the visitor's own system. `components/landing/device-picker.tsx` has the switcher, how to get the app and a picture of it on that system. The command comes first where a downloaded file gets a warning. The stickers around the headline are sites whose codes it keeps, and go away below 1000px.
+- `/authenticator` starts on the visitor's own system. `components/landing/device-picker.tsx` has the switcher and how to get the app. The command comes first where a downloaded file gets a warning.
 - Windows respond to their own width with container queries. A narrow window drops its side parts. Never shrink the text to fit.
 - `/security` and `/pricing` use the same frame. Say what isn't perfect as plainly as what is, and check every claim against the code first. `/privacy` and `/terms` use `legal/legal-page.tsx`; change the date when the words change.
 - `components/product-mark.tsx` draws the product marks. Each moves the same bar and three dots: Secrets is the Envi logo, Authenticator a ring, Vault a corner, Send an arrow. Use `plain` on ember.
