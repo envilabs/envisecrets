@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
-import { LockKeyhole, Monitor, Smartphone } from "lucide-react";
-import { GitHubMark } from "../auth/oauth-buttons";
-import CookieConsent from "@/components/cookie-consent";
-import LockScene from "@/components/landing/lock-scene";
+import { CreditCard, Download, KeyRound, LockKeyhole, Monitor, Server, Smartphone, TabletSmartphone, Wallet } from "lucide-react";
+import ProductPage, { Bar, Cards, HeroWindow, Line, Lines } from "@/components/landing/product-page";
 import { VaultWindow } from "@/components/landing/product-windows";
-import Strands from "@/components/landing/strands";
-import PingbackWidget from "@/components/pingback-widget";
-import ProductMark from "@/components/product-mark";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import SiteBadge from "@/components/landing/site-badge";
 import { DOCS_URL, VAULT_GITHUB_URL, VAULT_URL } from "@/lib/site";
-import "../envi.css";
-import "../authenticator/authenticator.css";
-import "./vault.css";
 
 export const metadata: Metadata = {
   title: "Envi Vault: passwords only you can open",
@@ -19,94 +11,56 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://envisecrets.com/vault" },
 };
 
-const APPS = ["Chrome", "Safari", "Firefox", "Bitwarden", "1Password", "Proton Pass", "LastPass", "Dashlane", "NordPass", "KeePass"];
-const WORDS = Array.from({ length: 12 }, () => "••••••");
-
 export default function VaultPage() {
-  return <div className="envi-page">
-    <SiteHeader current="vault" />
-    <main id="main" tabIndex={-1}>
-      <section className="hero">
-        <h1>Passwords <mark className="hl">only you</mark> can open</h1>
-        <div className="intro">
-          <p>Envi Vault keeps your logins, cards, notes, contacts and recovery phrases. Your device locks them before they go anywhere.</p>
-          <div className="get-buttons">
-            <a className="button primary large" href={VAULT_URL}>Open Vault</a>
-            <a className="button secondary large" href="#get">Add it to your phone</a>
-          </div>
-          <p className="soon">Free while in beta. No outside security audit yet</p>
-        </div>
-        <div className="stage solo" aria-hidden="true"><Strands /><div className="stage-window front"><VaultWindow /></div></div>
-      </section>
-
-      <section className="split flip">
-        <div className="words">
-          <h2>We hold a copy we can’t read</h2>
-          <p>Your device locks each item before it leaves. Our servers only pass the locked copy to your other devices.</p>
-          <p>Your master password never reaches us. Signing in to your Envi account doesn’t open your Vault either.</p>
-        </div>
-        <LockScene />
-      </section>
-
-      <section className="night">
-        <div className="phrase" aria-hidden="true">
-          <span><LockKeyhole />Savings wallet</span>
-          <ol>{WORDS.map((word, i) => <li key={i}>{word}</li>)}</ol>
-          <em>Type your master password to see the words</em>
-        </div>
-        <div className="pair">
-          <h2>Recovery phrases get a second lock</h2>
-          <p>The words behind a crypto wallet are worth more than a password. Vault asks for your master password each time you look, even when it is already open.</p>
-          <p>For large amounts, a hardware wallet and paper are still safer. We say so in the app too.</p>
-        </div>
-      </section>
-
-      <section className="split">
-        <div className="words">
-          <h2>Leave your old app in a minute</h2>
-          <p>Choose its export file. Vault reads it on your device and shows what it found before it adds anything.</p>
-          <p>You can leave again just as easily, with a locked backup or a file other apps read.</p>
-        </div>
-        <div className="bring vault-apps" aria-hidden="true">{APPS.map((name) => <span key={name}>{name}</span>)}</div>
-      </section>
-
-      <section className="get" id="get">
-        <h2>Use it everywhere</h2>
-        <div className="get-grid">
-          <article>
-            <Smartphone aria-hidden="true" />
-            <h3>Phone</h3>
-            <p>On iPhone, open Vault in Safari, tap Share, then Add to Home Screen, and sign in from there. On Android, open Vault in Chrome and press Add in its settings.</p>
-            <a className="button secondary large" href={VAULT_URL}>Open on this phone</a>
-          </article>
-          <article>
-            <Monitor aria-hidden="true" />
-            <h3>Computer</h3>
-            <p>Use it in any current browser, or give it a window of its own. It opens without a connection too.</p>
-            <a className="button secondary large" href={VAULT_URL}>Open in this browser</a>
-          </article>
-        </div>
-        <p className="get-note">A browser extension that fills passwords in comes later. For now, tap a password to copy it.</p>
-      </section>
-
-      <section className="sight">
-        <h2>What a website can’t promise</h2>
-        <dl>
-          <div><dt>Its code can change</dt><dd>Any web app gets its code from a server each time. If someone took over ours, they could send bad code.</dd></div>
-          <div><dt>So we make that hard to hide</dt><dd>The code is public and every release is signed. A job outside our servers compares the live site each hour.</dd></div>
-          <div><dt>Nobody can reset it</dt><dd>If you lose your devices, your recovery key and your backup, your items are gone. We can’t open them for you.</dd></div>
-        </dl>
-      </section>
-
-      <section className="last ember-panel">
-        <span className="last-mark"><ProductMark id="vault" plain /></span>
-        <h2>Free and open source</h2>
-        <p>Read the code, or see <a href={`${DOCS_URL}/vault/security`}>how it keeps things safe</a>.</p>
-        <div className="actions"><a className="button primary large" href={VAULT_URL}>Open Vault</a><a className="button secondary large" href={VAULT_GITHUB_URL}><GitHubMark />View the code</a></div>
-      </section>
-    </main>
-    <SiteFooter />
-    <CookieConsent />
-    <PingbackWidget />
-  </div>;
+  return <ProductPage
+    id="vault"
+    headline={["Passwords", "only you", "can open"]}
+    lede="Vault keeps your logins, cards, notes, contacts and recovery phrases. Your device locks them before they go anywhere."
+    second={{ label: "Put it on your devices", href: "#devices" }}
+    note="Free while in beta. No outside security audit yet."
+    picture={<HeroWindow><VaultWindow /></HeroWindow>}
+    tour={{
+      title: "Everything you sign in with, in one place",
+      steps: [
+        { title: "Keep more than passwords", text: "Cards, private notes, contacts and the words behind a crypto wallet each get a form of their own. Search finds them all, and one tap copies what you need.",
+          picture: <><Bar icon={<KeyRound />}>Your Vault</Bar>
+            <Line icon={<SiteBadge name="GitHub" />} name="GitHub" detail="ada@example.com" value="••••••••••" tone="masked" />
+            <Line icon={<CreditCard />} name="Visa" detail="Ends in 4242" value="••• ••••" tone="masked" />
+            <Line icon={<Wallet />} name="Savings wallet" detail="12 words" value="••••••••••" tone="masked" /></> },
+        { title: "Locked before it leaves", text: "Your device locks each item, and our servers only pass the locked copy to your other devices. Your master password never reaches us, and signing in to Envi doesn’t open your Vault.",
+          picture: <><Bar icon={<LockKeyhole />}>One login, twice</Bar>
+            <Line icon={<Monitor />} name="On your device" detail="GitHub, ada@example.com" value="Readable" />
+            <Line icon={<Server />} name="On our servers" detail="9fK2vQ7xLr0ZtB4m" value="Locked" tone="good" /></> },
+        { title: "Leave your old app in a minute", text: "Choose the export file of your browser or password manager. Vault reads it on your device and shows what it found before it adds anything. You can leave again just as easily.",
+          picture: <><Bar icon={<Download />}>Import from 1Password</Bar>
+            <Line name="Logins" value="214" /><Line name="Notes" value="12" /><Line name="Cards" value="3" />
+            <div className="tour-command">Add 229 items</div></> },
+      ],
+    }}
+    points={{
+      title: "Built for the day something goes wrong",
+      items: [
+        { title: "A stolen database helps nobody", text: "It holds locked boxes, and nothing in it that could be used to guess your master password." },
+        { title: "Recovery phrases get a second lock", text: "Vault asks for your master password each time you look at one, even when it is already open." },
+        { title: "Our website is watched", text: "Every release is signed. A job outside our servers compares the live site with it each hour." },
+      ],
+      more: { label: "How Vault keeps things safe", href: `${DOCS_URL}/vault/security` },
+    }}
+    setup={{
+      id: "devices", title: "Put it on every device", text: "Vault runs in the browser you have. Add it to your home screen or dock and it opens like an app, without a connection too.",
+      content: <Cards items={[
+        { icon: <Smartphone aria-hidden="true" />, title: "iPhone", text: "Open Vault in Safari, tap Share, then Add to Home Screen. Sign in from there." },
+        { icon: <TabletSmartphone aria-hidden="true" />, title: "Android", text: "Open Vault in Chrome, go to its settings and press Add." },
+        { icon: <Monitor aria-hidden="true" />, title: "Computer", text: "Use it in any current browser, or install it from the address bar for a window of its own." },
+      ]} />,
+      more: [{ label: "Installation guide", href: `${DOCS_URL}/vault/install` }, { label: "Import from another app", href: `${DOCS_URL}/vault/move` }],
+    }}
+    cost={{
+      title: "What does it cost?",
+      options: [
+        { name: "Envi Vault", price: "Free", text: "All of it, while it’s in beta. You only need an Envi account.", list: <Lines items={["Every kind of item", "Sync between all your devices", "Import, locked backups and export"]} />, action: { label: "Open Vault", href: VAULT_URL } },
+        { name: "The code", price: "Open", text: "Read it, build it, and compare it with what we publish.", list: <Lines items={["MIT license", "Anyone can check a release", "Nobody outside Envi has audited it yet"]} />, action: { label: "View the code", href: VAULT_GITHUB_URL }, more: { label: "What isn’t perfect", href: "/security" } },
+      ],
+    }}
+  />;
 }

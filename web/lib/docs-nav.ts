@@ -70,7 +70,7 @@ export const docsNav: DocGroup[] = [
     product: "send",
     group: "Send",
     pages: [
-      { slug: "/send", title: "Envi Send", description: "Share a password, a file or an .env file through a link that stops working.", topics: ["Make a link", "Who can open it", "Limits"] },
+      { slug: "/send", title: "Envi Send", description: "Share a password, a note or a file through a link that stops working.", topics: ["Make a link", "Who can open it", "Limits"] },
       { slug: "/send/security", title: "Security", description: "What Envi can see, how the link carries the key, and what Send can't stop.", topics: ["What we see", "The key in the link", "Limits"] },
     ],
   },

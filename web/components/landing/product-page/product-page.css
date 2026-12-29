@@ -1,0 +1,46 @@
+/* What the four product pages add to the story they share (story.css). */
+.product-page .product-name { display: flex; align-items: center; justify-content: center; gap: 11px; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.product-name .product-mark { width: 30px; }
+.product-page .lp-rotator .line { display: block; }
+.product-page .home-hero .lp-rotator { margin-top: 20px; }
+.product-page .product-note { margin: 18px 0 0; color: var(--muted); font-size: 14.5px; }
+.hero-window { position: relative; width: min(860px, calc(100% - 40px)); height: 520px; margin: 0 auto; container-type: inline-size; }
+.hero-window .win { height: 100%; }
+.hero-window:has(> .phone-frame) { height: 700px; }
+.tour-window .site-badge { width: 32px; height: 32px; border-radius: 9px; background: var(--text); color: var(--bg); }
+.tour-window .product-mark { width: 18px; }
+.tour-task small { display: block; margin-top: 1px; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.tour-state.masked { margin-left: auto; color: var(--muted); letter-spacing: .12em; }
+.tour-state.good { display: flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; }
+.tour-state.good::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff6f2c; }
+.tour-window .big-code { justify-content: center; min-height: 128px; font-size: clamp(46px, 6vw, 74px); font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.tour-window .tour-command code { overflow-wrap: anywhere; font-size: 13px; }
+.home-story .setup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; margin: 0; border: 1px solid var(--line-strong); border-radius: 15px; background: var(--surface); overflow: hidden; }
+.setup-cards li { padding: 30px 28px 34px; box-shadow: -1px -1px 0 var(--line-strong); }
+.setup-cards li > svg { width: 25px; height: 25px; margin-bottom: 20px; }
+.home-story .setup-cards h3 { font-size: 19px; letter-spacing: -.02em; }
+.home-story .setup-cards p { margin-top: 8px; font-size: 15px; }
+.home-story > .product-last { display: grid; justify-items: center; gap: 18px; padding-block: clamp(72px, 9vw, 124px); color: #000; text-align: center; }
+.product-last .product-mark { width: 60px; }
+.home-story .product-last p { margin: 0; color: #000; }
+.product-last p a { text-decoration: underline; text-underline-offset: 3px; }
+.site-page .product-last .button.primary { background: #000; color: #fff; }
+.product-last a:focus-visible { outline-color: #000; }
+
+/* The picker brings its own centred layout for the hero. Here it is one part of the page. */
+.setup .picker { margin: 0; justify-items: start; }
+.setup .picker-get { justify-content: start; min-height: 190px; margin-top: 22px; padding: 0; }
+.setup .picker-how { justify-items: start; text-align: left; }
+.home-story .picker-how p, .home-story .picker-web { margin: 0; }
+.home-story .picker-how .small { max-width: 60ch; color: var(--muted); font-size: 14px; }
+.setup .files { justify-content: start; }
+
+@media (min-width: 1080px) {
+  .product-page .product-name { justify-content: start; }
+  .product-page .home-hero .dp-stage { display: grid; align-items: center; }
+  .product-page .home-hero .hero-window { width: 100%; height: 470px; }
+  .product-page .home-hero .hero-window:has(> .phone-frame) { height: 560px; }
+  .product-page .hero-window .phone-frame { transform: scale(.78); transform-origin: top; }
+}
+@media (max-width: 1079px) { .product-page .home-hero .dp-stage { height: 700px; } }
+@media (max-width: 600px) { .product-page .home-hero .dp-stage { height: 640px; } .hero-window { height: 480px; } }
