@@ -1,0 +1,19 @@
+.safe-top h1 { font-size: clamp(38px, 5.4vw, 68px); }
+.safe-how ul { margin: clamp(32px, 4vw, 52px) 0 0; padding: 0; list-style: none; }
+.safe-how li { display: grid; grid-template-columns: 44px minmax(0, 5fr) minmax(0, 7fr); gap: 12px 32px; padding: 30px 0; border-top: 1px solid var(--line); }
+.safe-how li:last-child { padding-bottom: 0; }
+.safe-how h3 { margin: 0 0 4px; font-size: 24px; font-weight: 550; letter-spacing: -.035em; }
+.safe-how strong { color: var(--text-2); font-size: 16px; font-weight: 500; }
+.safe-how a, .safe-two a { display: inline-block; margin-top: 10px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.safe-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8%; margin-top: 32px; }
+.safe-two a { display: inline; margin: 0; }
+.safe-code { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.safe-code a { display: flex; align-items: center; gap: 16px; height: 92px; padding: 0 24px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.safe-code a:hover { background: var(--surface-2); }
+.safe-code .product-mark { width: 32px; }
+@media (max-width: 760px) {
+  .safe-how li { grid-template-columns: 36px minmax(0, 1fr); }
+  .safe-how li > div:last-child { grid-column: 2; }
+  .safe-two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) { .safe-code { grid-template-columns: minmax(0, 1fr); } }

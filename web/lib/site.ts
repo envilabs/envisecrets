@@ -1,4 +1,5 @@
 // Where each part of Envi lives. envisecrets.com is the public site; Envi Cloud is the Secrets dashboard.
+export const SITE_URL = "https://envisecrets.com";
 export const CLOUD_URL = "https://cloud.envisecrets.com";
 // Signing in with no product in mind: Envi Auth asks which one to open.
 export const SIGN_IN_URL = "https://auth.envisecrets.com/next";
@@ -11,6 +12,8 @@ export const GITHUB_URL = "https://github.com/shellhaki/envi";
 
 export const VAULT_URL = "https://vault.envisecrets.com";
 export const VAULT_GITHUB_URL = "https://github.com/envilabs/envi-vault";
+export const SEND_URL = "https://send.envisecrets.com";
+export const SEND_GITHUB_URL = "https://github.com/envilabs/send";
 export const AUTHENTICATOR_URL = "https://authenticator.envisecrets.com";
 
 export const INSTALL_AUTHENTICATOR = "curl -fsSL https://install.envisecrets.com/authenticator.sh | sh";

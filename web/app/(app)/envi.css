@@ -48,6 +48,7 @@
 .stage-window.front { z-index: 3; cursor: default; }
 .stage-window.left { z-index: 2; transform: translateX(-85%) scale(.82); filter: brightness(.62); }
 .stage-window.right { z-index: 1; transform: translateX(-15%) scale(.82); filter: brightness(.62); }
+.stage-window.behind { z-index: 0; transform: translateX(-50%) translateY(-46px) scale(.74); filter: brightness(.45); }
 .stage-window:not(.front):hover { filter: brightness(.85); }
 .stage-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 0 20px 36px; }
 .envi-page .stage-line { color: var(--text-2); font-size: 16px; text-align: center; }
@@ -156,6 +157,24 @@
 .vault-item dt { color: var(--muted); font-size: 12px; }
 .vault-item dd { display: flex; justify-content: space-between; margin: 2px 0 0; }
 
+.win-send { display: grid; grid-template: 56px minmax(0, 1fr) / 300px minmax(0, 1fr); }
+.win-send .win-top { grid-column: 1 / -1; }
+.send-list { display: grid; align-content: start; gap: 4px; padding: 12px 10px; border-right: 1px solid var(--line); }
+.send-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 11px; }
+.send-list .on { background: #ffffff12; }
+.send-list em { flex: none; color: var(--muted); font-size: 12.5px; font-style: normal; }
+.send-list em[data-is=Opened] { color: var(--text); }
+.send-list em[data-is=Opened]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #ff6f2c; }
+.send-ready { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: start; justify-items: start; gap: 14px; padding: 32px 30px; }
+.send-mark { width: 60px; }
+.send-ready h4 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.04em; }
+.send-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 5px 5px 15px; border-radius: 13px; background: #1c1c1c; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.send-link code { flex: 1; min-width: 0; overflow: hidden; color: var(--text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.send-ready dl { width: 100%; margin: 6px 0 0; }
+.send-ready dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.send-ready dt { color: var(--muted); }
+.send-ready dd { margin: 0; font-weight: 550; }
+
 @container (max-width: 700px) {
   .login { width: calc(100% - 330px); padding: 0 8px; }
   .win .codes { right: 14px; width: 306px; }
@@ -172,6 +191,9 @@
   .win-rows > div { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .win-rows svg { display: none; }
   .win-rows span { overflow: hidden; }
+  .win-send { grid-template-columns: minmax(0, 1fr); }
+  .send-list, .win-send .win-top .win-button { display: none; }
+  .win-send .win-pick { margin-left: auto; }
   .win-vault { grid-template-columns: 200px minmax(0, 1fr); }
   .vault-item { padding: 24px 18px; }
   .login { width: 100%; align-content: start; padding-top: 24px; height: auto; }
@@ -247,6 +269,13 @@
 .lock-seam { position: absolute; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--accent); color: #000; }
 .lock-seam svg { width: 22px; }
 
+.link-scene { display: grid; grid-template-rows: 1fr 1.15fr; min-height: 500px; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-strong); user-select: none; -webkit-user-select: none; }
+.link-scene > div { display: grid; align-content: center; gap: 12px; padding: 32px clamp(22px, 4vw, 44px); background: var(--surface); }
+.link-scene small { color: var(--muted); font-size: 15px; font-weight: 550; }
+.link-scene code { font-size: clamp(17px, 2.3vw, 25px); font-weight: 500; line-height: 1.35; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.link-scene .link-key { background: linear-gradient(135deg, #ff8a35, #ff9b3d 45%, #ffb868); color: #000; }
+.link-scene .link-key :is(small, p) { color: #000; }
+
 .sight dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(36px, 4vw, 56px) calc(-1 * var(--gutter)) calc(-1 * var(--gap)); border-top: 1px solid var(--line); }
 .sight dl > div { padding: 36px clamp(20px, 3vw, 40px) 48px; }
 .sight dl > div:first-child { padding-left: var(--gutter); }
@@ -256,6 +285,13 @@
 .sight dd { margin: 8px 0 0; color: var(--text-2); font-size: 15.5px; line-height: 1.6; }
 .sight dd a { text-decoration: underline; text-underline-offset: 3px; }
 .sight dd a:hover { color: var(--text); }
+
+/* Four of them make two rows. */
+@media (min-width: 901px) {
+  .sight dl:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sight dl:has(> :nth-child(4)) > :nth-child(odd) { border-left: 0; padding-left: var(--gutter); }
+  .sight dl:has(> :nth-child(4)) > :nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
 
 .envi-page main > .last { display: grid; justify-items: center; gap: 18px; padding-block: clamp(80px, 10vw, 136px); color: #000; text-align: center; }
 .envi-page .last p { max-width: 40ch; color: #000; }
@@ -285,12 +321,14 @@
 @media (max-width: 600px) {
   .envi-page .hero > h1 { padding-inline: 10px; }
   .stage-tabs { gap: 6px; }
-  .stage-tabs button { flex: 1 1 0; flex-direction: column; gap: 6px; padding: 12px 4px 10px; text-align: center; }
-  .stage-tabs strong { font-size: 13.5px; }
-  .stage-tabs small { font-size: 11.5px; }
+  .stage-tabs button { flex: 1 1 auto; flex-direction: column; gap: 6px; padding: 12px 4px 10px; text-align: center; }
+  .stage-tabs strong { font-size: 13px; }
+  .stage-tabs small { display: none; }
   .stage { height: 580px; margin-top: -30px; }
   .stage-window { top: 62px; width: 86%; height: 490px; }
+  .stage-window.behind { transform: translateX(-50%) translateY(-34px) scale(.82); }
   .stage-window.left { transform: translateX(-60%) scale(.88); }
+  .link-scene { min-height: 380px; }
   .stage-window.right { transform: translateX(-40%) scale(.88); }
   .stage.solo { height: 600px; margin-top: -30px; }
   .solo .stage-window { top: 70px; width: 90%; height: 560px; }

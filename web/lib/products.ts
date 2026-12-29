@@ -2,6 +2,7 @@
 export const PRODUCTS = [
   { id: "vault", name: "Vault", href: "/vault", line: "Passwords, cards and phrases only you can open", live: true },
   { id: "authenticator", name: "Authenticator", href: "/authenticator", line: "Sign-in codes that fill themselves in", live: true },
+  { id: "send", name: "Send", href: "/send", line: "Links for passwords and files that stop working", live: true },
   { id: "secrets", name: "Secrets", href: "/secrets", line: "API keys for your team and your agents", live: true },
 ] as const;
 

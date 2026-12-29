@@ -9,7 +9,7 @@ import TopicIcon from "./topic-icon";
 import ThemeToggle from "@/components/theme-toggle";
 import ProductMark from "@/components/product-mark";
 import { DOCS_PRODUCTS, SITE_URL, docsNav, findDoc } from "@/lib/docs-nav";
-import { AUTHENTICATOR_GITHUB_URL, AUTHENTICATOR_URL, CLOUD_URL, GITHUB_URL, ORG_URL, SIGN_IN_URL, VAULT_GITHUB_URL, VAULT_URL } from "@/lib/site";
+import { AUTHENTICATOR_GITHUB_URL, AUTHENTICATOR_URL, CLOUD_URL, GITHUB_URL, ORG_URL, SEND_GITHUB_URL, SEND_URL, SIGN_IN_URL, VAULT_GITHUB_URL, VAULT_URL } from "@/lib/site";
 
 type Heading = { id: string; text: string };
 
@@ -17,6 +17,7 @@ type Heading = { id: string; text: string };
 const LINKS = {
   vault: { code: VAULT_GITHUB_URL, app: VAULT_URL, label: "Open app" },
   authenticator: { code: AUTHENTICATOR_GITHUB_URL, app: AUTHENTICATOR_URL, label: "Open app" },
+  send: { code: SEND_GITHUB_URL, app: SEND_URL, label: "Open app" },
   secrets: { code: GITHUB_URL, app: `${CLOUD_URL}/dashboard`, label: "Envi Cloud" },
   none: { code: ORG_URL, app: SIGN_IN_URL, label: "Sign in" },
 };
@@ -71,7 +72,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
   // The group the open page sits in, shown above the title as orientation.
   const group = doc?.group.group;
   const product = doc?.group.product ?? null;
-  const links = LINKS[product === "authenticator" || product === "secrets" ? product : "none"];
+  const links = LINKS[product ?? "none"];
 
   // Adjust state during render (React's reset-on-prop-change pattern): DocsShell
   // persists in the layout, so clear the previous page's TOC/active heading and

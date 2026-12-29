@@ -17,7 +17,7 @@ export const docsNav: DocGroup[] = [
     product: null,
     group: "Envi",
     pages: [
-      { slug: "/", title: "How Envi fits together", description: "One account, three products. What each one keeps, and who can read it.", topics: ["One account", "Three products", "Who can read what"] },
+      { slug: "/", title: "How Envi fits together", description: "One account, four products. What each one keeps, and who can read it.", topics: ["One account", "Four products", "Who can read what"] },
     ],
   },
   {
@@ -64,6 +64,14 @@ export const docsNav: DocGroup[] = [
       { slug: "/authenticator/security/desktop", title: "On your computer", description: "How the desktop app keeps setup keys, and how the browser extension gets a code.", topics: ["Encrypted file", "App lock", "Extension"] },
       { slug: "/authenticator/security/web", title: "In your browser", description: "How the web app keeps codes, and what is weaker than the desktop app.", topics: ["Passkey lock", "Signing in", "Limits"] },
       { slug: "/authenticator/security/phone", title: "On your phone", description: "How the Android app and the iPhone home screen app keep your codes.", topics: ["Android", "iPhone", "Lock"] },
+    ],
+  },
+  {
+    product: "send",
+    group: "Send",
+    pages: [
+      { slug: "/send", title: "Envi Send", description: "Share a password, a file or an .env file through a link that stops working.", topics: ["Make a link", "Who can open it", "Limits"] },
+      { slug: "/send/security", title: "Security", description: "What Envi can see, how the link carries the key, and what Send can't stop.", topics: ["What we see", "The key in the link", "Limits"] },
     ],
   },
   {
@@ -123,6 +131,7 @@ export const docsNav: DocGroup[] = [
 export const DOCS_PRODUCTS: { id: ProductId; name: string; href: string }[] = [
   { id: "vault", name: "Vault", href: "/vault" },
   { id: "authenticator", name: "Authenticator", href: "/authenticator" },
+  { id: "send", name: "Send", href: "/send" },
   { id: "secrets", name: "Secrets", href: "/secrets" },
 ];
 

@@ -3,6 +3,8 @@ import { BookOpen, Cloud, Container, Download, Folder, Gauge, KeyRound, Layers, 
 const topics: Record<string, typeof BookOpen> = {
   "/": BookOpen,
   "/authenticator/install": Download,
+  "/send": Send,
+  "/send/security": Shield,
   "/authenticator/codes": KeyRound,
   "/authenticator/sync": Workflow,
   "/authenticator/backup": Folder,
