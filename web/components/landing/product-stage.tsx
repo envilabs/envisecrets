@@ -6,7 +6,7 @@ import { ArrowRight } from "@/components/icons";
 import ProductMark from "@/components/product-mark";
 import { PRODUCTS, type ProductId } from "@/lib/products";
 
-// Three product windows side by side. Choosing a product slides its window to the front.
+// The product windows side by side, with the last one waiting behind. Choosing a product slides its window to the front.
 export default function ProductStage({ windows, children }: { windows: Record<ProductId, ReactNode>; children?: ReactNode }) {
   const [front, setFront] = useState(0);
   const product = PRODUCTS[front];
@@ -19,7 +19,7 @@ export default function ProductStage({ windows, children }: { windows: Record<Pr
     <div className="stage">
       {children}
       {PRODUCTS.map((p, i) => {
-        const place = ["front", "right", "left"][(i - front + 3) % 3];
+        const place = ["front", "right", "behind", "left"][(i - front + PRODUCTS.length) % PRODUCTS.length];
         return <div key={p.id} className={`stage-window ${place}`} aria-hidden="true" onClick={() => setFront(i)}>{windows[p.id]}</div>;
       })}
     </div>

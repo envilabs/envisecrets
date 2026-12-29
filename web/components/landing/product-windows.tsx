@@ -109,3 +109,27 @@ export function VaultWindow() {
     </div>
   </div>;
 }
+
+const SENDS: [string, string, string][] = [["Staging .env", "ben@example.com", "Opened"], ["Floor plan", "Anyone with the link", "Opened"], ["Router password", "cleo@example.com", "Not opened"], ["Invoice", "ops@example.com", "Expired"]];
+
+export function SendWindow() {
+  return <div className="win win-send">
+    <div className="win-top">
+      <span className="win-mark"><ProductMark id="send" /></span>
+      <span className="win-crumb"><b>Send</b></span>
+      <span className="win-pick"><LockKeyhole />Locked in your browser</span>
+      <span className="win-button"><Plus />New send</span>
+    </div>
+    <div className="send-list">{SENDS.map(([name, who, status]) => <div key={name} className={name === "Staging .env" ? "on" : undefined}><span><b>{name}</b><small>{who}</small></span><em data-is={status}>{status}</em></div>)}</div>
+    <div className="send-ready">
+      <span className="send-mark"><ProductMark id="send" /></span>
+      <h4>Your link is ready</h4>
+      <div className="send-link"><code>share.envisecrets.com/s/q3J9xVb…</code><span className="win-button">Copy</span></div>
+      <dl>
+        <div><dt>For</dt><dd>ben@example.com</dd></div>
+        <div><dt>Opens</dt><dd>Once</dd></div>
+        <div><dt>Stops working</dt><dd>in 24 hours</dd></div>
+      </dl>
+    </div>
+  </div>;
+}

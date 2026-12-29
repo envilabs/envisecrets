@@ -1,0 +1,62 @@
+Send has one rule: the key to what you send travels in the link, and never reaches us.
+
+## What Envi can see
+
+| | Can we see it? |
+| --- | --- |
+| What you send, and a file's name | No |
+| The key, and the full link | No |
+| Your email and your recipients' emails | Yes. We need them to check the codes |
+| The name you give a send | Yes. Keep secrets out of it |
+| Its kind, rough size, and when it was made, opened and ends | Yes |
+| Your internet address | Yes, as with any website |
+
+## The key in the link
+
+<Diagram
+  nodes={[
+    { from: "Your browser", label: "locked box", to: "Envi" },
+    { from: "Envi", label: "locked box", to: "Their browser" },
+    { from: "You", label: "the link, with the key", to: "Them" },
+  ]}
+  caption="The two halves only meet in the browser of the person who opens it."
+/>
+
+The part of a link after `#` is never sent to a server. Browsers keep it to themselves. That is where the key is, so we store a box that we can't open.
+
+## What protects you
+
+| If someone | What happens |
+| --- | --- |
+| Steals our database and files | They get locked boxes. Nothing opens without the links |
+| Finds a private link | They also need a code from an inbox you listed |
+| Tries an email that isn't on your list | They see exactly the same as everyone else, so they can't find out who it was for |
+| Guesses codes | A code allows 5 tries. After 10 wrong ones, that email is locked until you unlock it |
+| Presses Reveal in twenty tabs at once | It still counts, and works, as often as you allowed |
+
+A link preview in a chat app doesn't use up an open. Only the Reveal button does.
+
+## What we can't stop
+
+- **Someone keeping a copy.** Cancelling stops new opens. It can't take back what a person has seen, so change a password if that matters.
+- **A dangerous file.** We can't look inside a locked file, so we can't check it for viruses.
+- **Bad code from our own web server.** Every website sends its code again when you open it. Someone who took over ours could send code that reads what you open.
+
+The email check is a rule on our server. The key in the link is what locks the content. Someone who had the link and also a copy of our database and files could skip the email step.
+
+## How long we keep it
+
+We delete the locked box a few minutes after a send expires or is cancelled, and about 10 minutes after the last person has opened it. The record of who and when goes 30 days after it ends.
+
+## The methods, by name
+
+| Job | Method |
+| --- | --- |
+| Locking content and its key | AES-256-GCM, with a new random number each time |
+| Turning the link's secret into a key | HKDF-SHA-256 |
+| Codes and cookies on our side | Stored only as HMAC-SHA-256 or SHA-256 |
+| Signing in | OAuth 2 with PKCE |
+
+There is no public-key encryption around your content, so there is nothing there for a quantum computer to break. AES-256 stays strong against the attacks known today.
+
+If someone uses Send for phishing, press **Report this link** on the page. We can turn it off without reading it. If you find a security problem, please [tell us privately](https://github.com/envilabs/send/security/advisories/new) first.

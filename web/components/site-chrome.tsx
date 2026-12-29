@@ -4,15 +4,16 @@ import { GitHubMark } from "@/app/(app)/auth/oauth-buttons";
 import Brand from "@/components/brand";
 import ThemeToggle, { MobileMenu } from "@/components/theme-toggle";
 import { PRODUCTS, type ProductId } from "@/lib/products";
-import { AUTHENTICATOR_URL, CLOUD_URL, DOCS_URL as DOCS, ORG_URL, SIGN_IN_URL, VAULT_URL } from "@/lib/site";
+import { AUTHENTICATOR_URL, CLOUD_URL, DOCS_URL as DOCS, ORG_URL, SEND_URL, SIGN_IN_URL, VAULT_URL } from "@/lib/site";
 
 // Where "Sign in" goes: a product's page opens that product.
-const START: Record<ProductId, string> = { vault: VAULT_URL, authenticator: AUTHENTICATOR_URL, secrets: `${CLOUD_URL}/auth` };
+const START: Record<ProductId, string> = { vault: VAULT_URL, authenticator: AUTHENTICATOR_URL, send: SEND_URL, secrets: `${CLOUD_URL}/auth` };
 
 // The header and footer of the public pages.
 export function SiteHeader({ current }: { current?: ProductId }) {
   const links = <>
     {PRODUCTS.map((p) => <Link key={p.id} href={p.href} aria-current={p.id === current ? "page" : undefined}>{p.name}</Link>)}
+    <Link href="/pricing">Pricing</Link>
     <a href={DOCS}>Docs</a>
     <Link href="/blog">Blog</Link>
   </>;
@@ -40,10 +41,10 @@ export function SiteFooter() {
       {PRODUCTS.map((p) => <Link key={p.id} href={p.href}>{p.name}</Link>)}
     </nav>
     <nav aria-label="Resources"><strong>Resources</strong>
-      <a href={DOCS}>Docs</a><Link href="/blog">Blog</Link><Link href="/changelog">Changelog</Link><Link href="/support">Support</Link>
+      <Link href="/pricing">Pricing</Link><a href={DOCS}>Docs</a><Link href="/blog">Blog</Link><Link href="/changelog">Changelog</Link><Link href="/support">Support</Link>
     </nav>
     <nav aria-label="Company"><strong>Envi</strong>
-      <a href={ORG_URL}>GitHub</a><Link href="/privacy">Privacy</Link><Link href="/eula">Terms</Link>
+      <a href={ORG_URL}>GitHub</a><Link href="/security">Security</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
     </nav>
   </footer>;
 }

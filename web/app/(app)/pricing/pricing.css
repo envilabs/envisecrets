@@ -1,0 +1,31 @@
+.price-top { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.price-top h1 { max-width: 13ch; }
+.envi-page .price-top p { max-width: 44ch; font-size: 18px; }
+.price-secrets { display: grid; gap: 32px; justify-items: start; }
+.price-secrets > ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 0; padding: 0; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); list-style: none; }
+.price-secrets > ul > li { padding: 28px 24px 32px; }
+.price-secrets > ul > li + li { border-left: 1px solid var(--line); }
+.envi-page .price-secrets h2 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.envi-page .price { min-height: 104px; margin-top: 14px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.price strong { display: block; color: var(--text); font-size: 46px; font-weight: 550; line-height: 1.15; letter-spacing: -.05em; }
+.price-secrets li ul, .price-free ul { display: grid; gap: 8px; margin: 0; padding: 0; color: var(--text-2); font-size: 15px; list-style: none; }
+.price-free { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.price-free article { display: grid; justify-items: start; align-content: start; gap: 6px; }
+.price-free .product-mark { width: 44px; margin-bottom: 14px; }
+.envi-page .price-free h2 { font-size: 26px; }
+.price-free ul { margin: 14px 0 22px; }
+.price-asked dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 8%; margin: clamp(32px, 4vw, 52px) 0 0; }
+.price-asked dt { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.price-asked dd { margin: 8px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.6; }
+.price-asked a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .price-secrets > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-secrets > ul > li:nth-child(odd) { border-left: 0; }
+  .price-secrets > ul > li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 700px) { .price-free, .price-asked dl { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .price-secrets > ul { grid-template-columns: minmax(0, 1fr); }
+  .price-secrets > ul > li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .envi-page .price { min-height: 0; margin-bottom: 14px; }
+}

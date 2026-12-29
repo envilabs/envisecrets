@@ -25,7 +25,7 @@ export default function EulaPage() {
       <p>The integration depends on Vercel availability, permissions and platform limits. Back up the configuration you rely on and verify the result of any sync or deployment before serving traffic. Vercel’s terms govern your use of Vercel. Envi handles integration support through the <a href={supportUrl}>Envi issue tracker</a>.</p>
 
       <h2>Privacy</h2>
-      <p>See the <Link href="/privacy">Integration Privacy Policy</Link> for how Envi handles information from the connection.</p>
+      <p>See the <Link href="/privacy#vercel">Integration Privacy Policy</Link> for how Envi handles information from the connection.</p>
     </LegalPage>
   );
 }

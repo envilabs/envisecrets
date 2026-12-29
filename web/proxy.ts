@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { accessExpired, readSession, sessionCookie } from "@/lib/web-session";
-import { CLOUD_URL, DOCS_URL } from "@/lib/site";
+import { CLOUD_URL, DOCS_URL, SITE_URL } from "@/lib/site";
 
-const SITE_HOSTS = ["envisecrets.com", "www.envisecrets.com"];
+const SITE_HOSTS = ["envisecrets.com"];
 const CLOUD_PATHS = ["/dashboard", "/auth", "/invite", "/device", "/billing", "/redeem", "/settings", "/admin", "/api", "/set-password", "/recover", "/secure-account"];
 
 const OLD_DOCS = ["agents", "ci-service-tokens", "cli", "cloudflare-workers", "concepts", "docker", "installation", "invitations", "quickstart", "self-hosting", "vercel", "web-dashboard"];
@@ -29,9 +29,14 @@ export function proxy(request: NextRequest) {
   // The Vault client portal has its own session and works independently of Envi sign-in.
   if (pathname.startsWith("/portal/")) return NextResponse.next();
 
+  // One address for the public site, so that search engines and links agree.
+  if (bareHost === "www.envisecrets.com") {
+    return NextResponse.redirect(new URL(pathname + search, SITE_URL), 308);
+  }
+
   // The docs are app/docs, served at the root of their own host: docs.envisecrets.com/secrets/cli
   // is app/docs/secrets/cli. Locally that host is docs.localhost:3000.
-  if (host.startsWith("docs.")) {
+  if (host.startsWith("docs.") && pathname !== "/robots.txt") {
     const url = request.nextUrl.clone();
     // Every page was a Secrets page before the docs covered more products, so /cli is now /secrets/cli.
     if (OLD_DOCS.includes(pathname.split("/")[1])) {
