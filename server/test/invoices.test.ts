@@ -113,7 +113,7 @@ async function openInvoice(
 ) {
   const owner = await teamOrg(deps, PERIOD_END, opts);
   const invoice = await generateInvoice(invoiceDeps(deps, paystack), owner.orgId);
-  expect(invoice).toMatchObject({ org_id: owner.orgId, amount_minor: 10000, status: "open" });
+  expect(invoice).toMatchObject({ org_id: owner.orgId, amount_minor: 400000, status: "open" });
   return { owner, invoice: invoice! };
 }
 
@@ -128,7 +128,7 @@ function chargeSuccessData(reference: string, email: string) {
   return {
     reference,
     status: "success",
-    amount: 10000,
+    amount: 400000,
     currency: "NGN",
     customer: { email },
     authorization: { authorization_code: "auth_code_1", brand: "visa", last4: "4242", reusable: true },
@@ -146,16 +146,16 @@ describe("invoices", () => {
     expect(invoice).toMatchObject({
       org_id: owner.orgId,
       currency: "NGN",
-      amount_minor: 10000,
+      amount_minor: 400000,
       status: "open",
     });
     expect(invoice!.hosted_url).toBe("https://pay.test/checkout/" + invoice!.id);
     expect(invoice!.period_start.getTime()).toBe(new Date("2026-10-01T00:00:00Z").getTime());
     expect(invoice!.period_end.getTime()).toBe(PERIOD_END.getTime());
-    expect(paystack.calls).toEqual([`checkout ${owner.email} NGN 100.00 invoice-${invoice!.id}`]);
+    expect(paystack.calls).toEqual([`checkout ${owner.email} NGN 4000.00 invoice-${invoice!.id}`]);
     expect(paystack.checkoutInputs[0]).toMatchObject({
       email: owner.email,
-      amountMinor: 10000,
+      amountMinor: 400000,
       currency: "NGN",
       reference: `invoice-${invoice!.id}`,
       metadata: { org_id: owner.orgId, invoice_id: invoice!.id, plan: "invoice" },
@@ -218,7 +218,7 @@ describe("invoices", () => {
 
     const invoice = await generateInvoice(invoiceDeps(deps, paystack), owner.orgId);
 
-    expect(invoice).toMatchObject({ amount_minor: 10000, status: "paid" });
+    expect(invoice).toMatchObject({ amount_minor: 400000, status: "paid" });
     expect(paystack.chargeInputs).toHaveLength(1);
     expect(paystack.checkoutInputs).toEqual([]);
     const renewed = await account(deps, owner.orgId);
@@ -233,15 +233,15 @@ describe("invoices", () => {
 
     const invoice = await generateInvoice(invoiceDeps(deps, paystack), owner.orgId);
 
-    expect(invoice).toMatchObject({ org_id: owner.orgId, currency: "NGN", amount_minor: 10000, status: "open" });
+    expect(invoice).toMatchObject({ org_id: owner.orgId, currency: "NGN", amount_minor: 400000, status: "open" });
     expect(paystack.chargeInputs).toHaveLength(1);
     expect(paystack.checkoutInputs).toHaveLength(1);
     expect(paystack.checkoutInputs[0]).toMatchObject({
-      amountMinor: 10000,
+      amountMinor: 400000,
       currency: "NGN",
       reference: `invoice-${invoice!.id}`,
     });
-    expect(paystack.calls).toContain(`checkout ${owner.email} NGN 100.00 invoice-${invoice!.id}`);
+    expect(paystack.calls).toContain(`checkout ${owner.email} NGN 4000.00 invoice-${invoice!.id}`);
     expect(await account(deps, owner.orgId)).toMatchObject({ trial_used: false });
   });
 
@@ -271,7 +271,7 @@ describe("invoices", () => {
     const overview = await call(deps, "/billing", { token: owner.token });
     expect(overview.json.account.subscription_status).toBe("active");
     expect(overview.json.account.current_period_end).toStartWith("2026-12-01");
-    expect(overview.json.prices).toEqual({ team: 10000 });
+    expect(overview.json.prices).toEqual({ team: 400000 });
     expect(overview.json.account).not.toHaveProperty("paystack_authorization_code");
 
     // Redelivery is acknowledged and renews nothing further.
@@ -319,14 +319,14 @@ describe("invoices", () => {
 
     expect(res.status).toBe(200);
     expect(res.json.enabled).toBe(false);
-    expect(res.json.prices).toEqual({ team: 10000 });
-    expect(res.json.next_invoice).toMatchObject({ id: invoice.id, status: "open", amount_minor: 10000 });
+    expect(res.json.prices).toEqual({ team: 400000 });
+    expect(res.json.next_invoice).toMatchObject({ id: invoice.id, status: "open", amount_minor: 400000 });
     expect(res.json.invoices).toHaveLength(1);
     expect(res.json.invoices[0]).toMatchObject({
       id: invoice.id,
       number: invoice.number,
       currency: "NGN",
-      amount_minor: 10000,
+      amount_minor: 400000,
       status: "open",
       hosted_url: `https://pay.test/checkout/${invoice.id}`,
       period_start: "2026-10-01T00:00:00.000Z",
@@ -351,7 +351,7 @@ describe("invoices", () => {
     expect(res.json.invoice).toMatchObject({
       id: invoice.id,
       status: "paid",
-      amount_minor: 10000,
+      amount_minor: 400000,
       currency: "NGN",
       period_start: "2026-10-01T00:00:00.000Z",
       period_end: "2026-11-01T00:00:00.000Z",
@@ -360,7 +360,7 @@ describe("invoices", () => {
       {
         email: owner.email,
         authorizationCode: `auth_${owner.email}`,
-        amountMinor: 10000,
+        amountMinor: 400000,
         currency: "NGN",
         reference: `invoice-${invoice.id}`,
       },
@@ -391,7 +391,7 @@ describe("invoices", () => {
     expect(res.json.invoice).toMatchObject({
       id: invoice.id,
       status: "open",
-      amount_minor: 10000,
+      amount_minor: 400000,
       hosted_url: `https://pay.test/checkout/${invoice.id}`,
     });
     expect(http.chargeInputs).toEqual([]);
@@ -498,8 +498,8 @@ describe("start Team", () => {
     );
     expect(started.url).toBeTruthy();
     const invoices = await listInvoices(deps.db, user.orgId);
-    expect(invoices[0]).toMatchObject({ currency: "NGN", amount_minor: 10000, status: "open" });
-    expect(http.checkoutInputs[0]).toMatchObject({ amountMinor: 10000, currency: "NGN" });
+    expect(invoices[0]).toMatchObject({ currency: "NGN", amount_minor: 400000, status: "open" });
+    expect(http.checkoutInputs[0]).toMatchObject({ amountMinor: 400000, currency: "NGN" });
   });
 
   test("a workspace already on Team is not started again", async () => {

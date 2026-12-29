@@ -12,6 +12,12 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
+    title: "Team in naira costs ₦4,000 a month",
+    summary: "Billing showed a test price of ₦100. It now shows and charges the real one.",
+    changes: ["Invoices that are already paid stay as they are. The next one is ₦4,000. The price in dollars is still $4."],
+  },
+  {
+    date: "2026-12-29",
     title: "Envi Send: links for passwords and files that stop working",
     summary: "Turn a login, an .env file or a document into a link that only the right person can open. It’s free while in beta, at send.envisecrets.com.",
     changes: [
