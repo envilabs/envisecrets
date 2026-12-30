@@ -95,6 +95,8 @@ middleware.
 - Never print, log or commit a secret value, an API key or a `.env` file. Mask values in output.
 - Never run anything against production (database, Workers, payments) without the maintainer asking for it.
 - Production deploys are `make deploy-api` and `make deploy-web`, in that order, after any migration has run.
+- `.github/workflows/deploy.yml` does the same after the tests pass on `main`. It stops when `migrations/` changed since
+  the last deploy: run the migration, then start the workflow by hand and tick the box. It is on while the repository variable `DEPLOY_ON_PUSH` is `yes`.
 - `make deploy-web` deploys twice, so pages keep working while Cloudflare swaps versions: first the live version with
   the new files added, then the new version (`web/scripts/deploy.ts`). It keeps the last deployed build in
   `web/.open-next-live`. From a computer without that build, it warns and deploys once.
