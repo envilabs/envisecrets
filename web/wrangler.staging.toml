@@ -5,6 +5,7 @@
 # The one secret, ENVI_SESSION_SECRET, is set on this Worker only with:
 #   wrangler secret put ENVI_SESSION_SECRET --config wrangler.staging.toml
 name = "envi-web-staging"
+account_id = "1836dc635e78bae52fd9453d9b98c634" # Envi
 main = ".open-next/worker.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
