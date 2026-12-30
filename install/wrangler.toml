@@ -1,5 +1,6 @@
 # The install-script Worker for install.envisecrets.com. No secrets or vars: deploy with `bun run deploy`.
 name = "envi-install"
+account_id = "1836dc635e78bae52fd9453d9b98c634" # Envi
 main = "index.ts"
 compatibility_date = "2026-11-01"
 routes = [{ pattern = "install.envisecrets.com", custom_domain = true }]
