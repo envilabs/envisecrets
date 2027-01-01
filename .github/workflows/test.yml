@@ -28,6 +28,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+      - name: Repository rules
+        # The rules compare migrations with main, which the checkout leaves out.
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          make rules
       - name: CLI and web
         run: ./scripts/ci.sh
       - name: API

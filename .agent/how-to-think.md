@@ -15,7 +15,7 @@
 
 Before you build a feature, confirm the problem it solves exists. Read the code that the feature touches.
 
-Example from this repo: a plan said "let the Mac app approve CLI sign-ins through a deep link". Before
+Example from this repo, when it still had a Mac app: a plan said "let the Mac app approve CLI sign-ins through a deep link". Before
 building, reading `desktop/src-tauri/src/session.rs` showed the app and the CLI share one `session.db` and
 one `api_url`, so a signed-in app already means a signed-in CLI, and the app already had an "Approve CLI"
 code box. The phase was dropped instead of built. Ten minutes of reading saved days of work and a feature

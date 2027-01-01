@@ -1,12 +1,12 @@
 name: Auto-merge
 
-# Only Haki's own PRs from branches in this repo (never forks) merge
-# themselves once the required Test checks (test) pass.
-# Branch protection on main is what makes auto-merge wait for CI;
-# this workflow only turns auto-merge on for eligible PRs.
-
+# Haki's own pull requests from branches in this repo (never forks) merge themselves once the required Test check passes,
+# and then go live. A pull request that touches one of the files below waits for a person to read it and press Merge.
+#
+# pull_request_target runs this file as it is on main, so a pull request can't change its own rules. It is safe here because
+# nothing from the pull request is checked out or run.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
@@ -22,8 +22,38 @@ jobs:
       github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
-      - name: Enable auto-merge
+      - name: Merge by itself, or wait for a person
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --merge "$PR_URL"
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+          # One pattern per line, matched from the start of the path.
+          NEEDS_A_PERSON: |
+            \.github/
+            (server/|web/)?(AGENTS|CLAUDE)\.md$
+            \.agent/(ui|security|recipes|README)\.md$
+            scripts/(rules|ci)
+            migrations/
+            install/
+            selfhost/
+            [^/]+/wrangler[^/]*\.toml$
+            [^/]+/package\.json$
+            cli/go\.mod$
+            server/src/(app|config|crypto|envelope|middleware)\.ts$
+            server/src/routes/(auth|keys|billing)\.ts$
+            server/src/services/(access|agentKeys|apiKeys|device|emailAuth|enviAuth|keys|login|members|oauth|passwords|postQuantum|serviceTokens|sessions|twoFactor)\.ts$
+            server/src/services/(billing|billingWebhook|coupons|invoices|paystack)\.ts$
+            web/proxy\.ts$
+            web/lib/(api|auth-body|auth-forward|envi-auth|password|safe-next|secure-account|server-api|web-session)\.ts$
+            web/app/\(app\)/(api|auth)/
+            cli/internal/cli/(agent_mcp|apikey|auth|auth_server|envelope|password|task_fingerprint|update)\.go$
+            cli/internal/cli/session/
+        run: |
+          patterns=$(printf '%s' "$NEEDS_A_PERSON" | sed '/^$/d; s/^/^/')
+          files=$(gh api --paginate "$FILES" --jq '.[] | .filename, (.previous_filename // empty)')
+          if found=$(printf '%s\n' "$files" | grep -E "$patterns"); then
+            gh pr merge --disable-auto "$PR_URL" || true
+            printf 'This pull request waits for a person, because it touches:\n\n%s\n' "$found" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr merge --auto --merge "$PR_URL"
+          fi

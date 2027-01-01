@@ -2,7 +2,9 @@
 
 How Envi looks and behaves, for anyone (person or agent) changing the website, the dashboard or the docs.
 The source of truth is the token block at the top of `web/app/(app)/globals.css`. If this file and the
-CSS disagree, the CSS wins and this file needs fixing.
+CSS disagree, the CSS wins and this file needs fixing. `make rules` compares the colour table with it.
+
+The short, strict version for agents is `.agent/ui.md`.
 
 Envi Vault and Envi Authenticator are separate projects with their own screens. [VAULT-DESIGN.md](VAULT-DESIGN.md) is about an earlier Vault.
 
@@ -13,9 +15,9 @@ value). The interface follows it:
 
 - Black and white do almost all of the work.
 - Ember orange is the one colour. It marks the single most important action or state on a screen.
-- Grays are true neutrals, with no blue tint.
+- Grays are neutral or slightly warm, never blue.
 - Type is tight Inter, for prose, code and keys alike.
-- Dark mode is true black (`#000`), not dark gray.
+- Dark mode is a soft near-black (`#101011`), with raised surfaces a little lighter.
 
 The look aims to feel like a precise tool: calm, dense where it needs to be, and with nothing on screen
 just for decoration.
@@ -27,15 +29,15 @@ component written with tokens works in light and dark without extra rules.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#fafafa` | `#000000` | Page background |
-| `--surface` | `#ffffff` | `#0a0a0a` | Cards, panels, dialogs, inputs |
-| `--surface-2` | `#f5f5f5` | `#141414` | Hover fills, table heads, quiet fills |
-| `--surface-3` | `#ebebeb` | `#1f1f1f` | Pressed or nested fills |
-| `--line` | `#e8e8e8` | `#222222` | Default borders and dividers |
-| `--line-strong` | `#d6d6d6` | `#333333` | Input borders, hovered borders |
-| `--text` | `#000000` | `#fafafa` | Headings, main text |
+| `--bg` | `#f6f6f4` | `#101011` | Page background |
+| `--surface` | `#ffffff` | `#19191b` | Cards, panels, dialogs, inputs |
+| `--surface-2` | `#f2f2ef` | `#212123` | Hover fills, table heads, quiet fills |
+| `--surface-3` | `#ebebeb` | `#2b2b2e` | Pressed or nested fills |
+| `--line` | `#deded9` | `#313134` | Default borders and dividers |
+| `--line-strong` | `#c9c9c3` | `#48484d` | Input borders, hovered borders |
+| `--text` | `#1b1b19` | `#fafafa` | Headings, main text |
 | `--text-2` | `#404040` | `#d4d4d4` | Body text, labels |
-| `--muted` | `#737373` | `#a3a3a3` | Secondary text, descriptions |
+| `--muted` | `#646460` | `#a3a3a3` | Secondary text, descriptions |
 | `--faint` | `#a3a3a3` | `#737373` | Eyebrows, placeholders, idle icons |
 | `--primary` / `--primary-text` | black / white | white / black | Primary buttons |
 | `--accent` | `#ff9b3d` | `#ff9b3d` | Ember, as a fill |
@@ -70,8 +72,8 @@ on them uses fixed dark colours (see `.auth-aside .cli-box` in `globals.css`), n
 
 ## Shape and depth
 
-- Radii: `--r-sm` 6px (small chips, focus rings), `--r` 8px (buttons, inputs), `--r-lg` 12px (panels,
-  cards, dialogs), `--r-xl` 16px (large landing blocks). Pills and badges are fully round (999px).
+- Radii: `--r-sm` 6px (small chips, focus rings), `--r` 8px (buttons, inputs), `--r-lg` 10px (panels,
+  cards, dialogs), `--r-xl` 14px (large landing blocks). Pills and badges are fully round (999px).
 - Borders do the structural work, not shadows. A panel is `1px solid var(--line)` on `--surface`.
 - Shadows are soft and rare: `--shadow-sm` for raised controls, `--shadow-lg` for dialogs and popovers.
 - No coloured shadows, no glows, no gradients other than the ember one.
