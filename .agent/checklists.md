@@ -1,11 +1,12 @@
 # Before you say it's done
 
 ## Any change
+- [ ] `make rules` passes, and `scripts/rules.json` has no raised number.
 - [ ] Read the code you changed and its callers. Ran the tests for every area touched.
 - [ ] Proved the main test can fail (break the code, see red, restore, see green).
 - [ ] Didn't touch unrelated code.
 - [ ] Users would notice it? Entry at the top of `web/lib/changelog.ts` with today's date.
-- [ ] Docs for the changed behaviour updated (`web/app/docs/...`), with examples copied from real output.
+- [ ] Docs for the changed behaviour updated (`web/app/docs/`), with examples copied from real output.
 
 ## server/
 - [ ] `bun test` and `bun run typecheck` pass.
@@ -24,7 +25,7 @@
 
 ## web/
 - [ ] `npx tsc --noEmit`, `bun run lint` and `bun test` pass.
-- [ ] Looked at the page (desktop and phone width) when the change is visible; otherwise said it wasn't seen.
+- [ ] Went through the end of `.agent/ui.md` when the change is visible; otherwise said it wasn't seen.
 - [ ] `docs/DESIGN.md` updated when a token or shared component changed.
 
 ## install/ and selfhost/

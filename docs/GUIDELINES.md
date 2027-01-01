@@ -23,7 +23,7 @@ API through `web/lib/server-api.ts` (server side) and its own `/api` routes.
 ## Two modes
 
 - **Hosted** (`ENVI_MODE=hosted`, Envi Cloud): people sign in at Envi Auth (`server/src/services/enviAuth.ts`), or with an email code when its settings are missing; billing is on when a Paystack
-  key is set. GitHub and Google sign-in are placeholders for now.
+  key is set.
 - **Self-hosted** (the default): with `ENVI_USERS_FILE` set, people sign in with a password from that file
   and the admin manages them on the Users page. No email provider is needed.
 
@@ -37,6 +37,7 @@ make dev          # hot reload, local data and the envii CLI
 make dev-cli      # rebuild ~/.local/bin/envii only
 make dev-api      # API on :8080 with isolated PostgreSQL and Redis
 make dev-web      # site on localhost:3000, docs on docs.localhost:3000
+make rules        # the repository rules a machine can check
 make test         # every test; the API's run on a throwaway local database
 make help         # every target
 ```
@@ -94,8 +95,8 @@ middleware.
 
 - Never print, log or commit a secret value, an API key or a `.env` file. Mask values in output.
 - Never run anything against production (database, Workers, payments) without the maintainer asking for it.
-- Production deploys are `make deploy-api` and `make deploy-web`, in that order, after any migration has run.
-- `.github/workflows/deploy.yml` does the same after the tests pass on `main`. It stops when `migrations/` changed since
+- `.github/workflows/deploy.yml` deploys `main` after its tests pass. By hand it is `make deploy-api` and then `make deploy-web`, after any
+  migration has run. The workflow stops when `migrations/` changed since
   the last deploy: run the migration, then start the workflow by hand and tick the box. It is on while the repository variable `DEPLOY_ON_PUSH` is `yes`.
 - `make deploy-web` deploys twice, so pages keep working while Cloudflare swaps versions: first the live version with
   the new files added, then the new version (`web/scripts/deploy.ts`). It keeps the last deployed build in
@@ -103,7 +104,8 @@ middleware.
 
 ## Commits
 
-- Commit or push only when asked. Branch first if you are on `main` and the change is large.
+- Commit or push only when asked. Work on a branch. A pull request by the maintainer merges itself when the tests pass and
+  goes live, unless it touches the files listed in `.github/workflows/auto-merge.yml`. Those wait for a person.
 - Commit messages describe the change in plain words. Do not add `Co-Authored-By` lines or any AI
   attribution.
 - No emoji in commits, docs or the product.

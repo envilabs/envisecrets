@@ -3,7 +3,7 @@ CLI_PKG    = shellhaki/envi/internal/cli
 CLI_ENV    ?= $(if $(CI),file,envi)
 CLI_ORIGIN ?= cli
 
-.PHONY: help dev dev-api dev-web dev-ui dev-cli envii dev-worker test test-api test-install test-web test-cli \
+.PHONY: help rules dev dev-api dev-web dev-ui dev-cli envii dev-worker test test-api test-install test-web test-cli \
 	secrets deploy deploy-api deploy-install deploy-web logs cli cli-env cli-ldflags db db-migrate diagram \
 	release-patch release-minor release-major release-tag
 
@@ -32,7 +32,10 @@ dev-worker: ## Run the API Worker locally against stand-ins for Neon and Upstash
 	docker compose -f server/test/worker/compose.yml up -d
 	cd server && bun run worker:local
 
-test: test-api test-install test-web test-cli ## Run every test
+rules: ## Check the repository rules that a machine can check
+	bun test scripts/rules.test.ts && bun scripts/rules.ts
+
+test: rules test-api test-install test-web test-cli ## Run every test
 
 test-api: ## API tests and typecheck
 	cd server && bun test && bun run typecheck
@@ -126,7 +129,7 @@ release-tag:
 	[ -z "$$(git tag -l $$next)" ] || { echo "tag $$next already exists"; exit 1; }; \
 	echo "Tagging $$next (from $$latest) at $$(git rev-parse --short HEAD)"; \
 	git tag -a $$next -m "$$next" && git push origin $$next && \
-	echo "Pushed $$next — watch https://github.com/shellhaki/envi/actions"
+	echo "Pushed $$next — watch https://github.com/envilabs/envisecrets/actions"
 db: ## Open psql on DATABASE_URL from .env
 	psql "$(DATABASE_URL)"
 

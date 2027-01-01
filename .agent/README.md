@@ -1,17 +1,20 @@
 # Instructions for coding agents
 
-These files describe how to work on Envi: how to think about a task, how to write the code, the mistakes
-earlier agents made here, and how the maintainer likes to work. They add to `AGENTS.md` (the rules that must
-hold before a change is done) and `docs/GUIDELINES.md` (how the repo fits together). Read those two first.
+Start with `AGENTS.md` in the root folder. It has the hard rules and says which of these files your task needs. Don't read them all.
 
-Read in this order:
+| File | What it's for |
+|---|---|
+| `state.md` | What is true today, what is unfinished, and the traps |
+| `ui.md` | Strict rules for anything people see |
+| `security.md` | Strict rules for sign-in, permissions, keys and payments |
+| `recipes.md` | Steps for common jobs, each with an example to copy |
+| `writing-code.md` | What good code looks like here, per language |
+| `how-to-think.md` | How to go from a request to a tested result |
+| `mistakes.md` | Real mistakes made here, and what to do instead |
+| `checklists.md` | What must be true before you say a change is done |
+| `working-with-the-maintainer.md` | Permissions, hand-overs and how to report |
 
-1. `how-to-think.md`: the working loop, from reading the request to reporting the result.
-2. `writing-code.md`: what good code looks like in this repo, per language.
-3. `mistakes.md`: real mistakes made in this repo and what to do instead. Short, read all of it.
-4. `working-with-the-maintainer.md`: permissions, hand-overs, communication.
-5. `checklists.md`: what must be true before you say a change is done.
+`make rules` checks what a machine can check. When an agent makes the same mistake twice, add a check to `scripts/rules.ts`
+if you can, and a line in `mistakes.md` if you can't.
 
-Plans and strategy that are not public live in `.hstack/docs/` (ignored by git, present on the maintainer's
-machine). `.hstack/agent-memory.md` holds decisions from past sessions. Read the relevant plan before
-working on a feature it covers.
+Plans that aren't public are in `.hstack/docs/` on the maintainer's computer. Git ignores that folder.
